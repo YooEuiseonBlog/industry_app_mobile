@@ -1,0 +1,252 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/model/user.dart';
+import 'package:industry_app_mobile/provider/app_state_provider.dart';
+import 'package:industry_app_mobile/provider/user_provider.dart';
+import 'package:industry_app_mobile/service/dio_service.dart';
+import 'package:provider/provider.dart';
+
+/// 자바 HomeController의 '/api/v1/mobile/home/orderHistList' 엔드포인트와 통신하는 API 서비스 클래스
+class CommonService {
+  final DioCookieClient _client;
+
+  CommonService({DioCookieClient? client})
+      : _client = client ?? DioCookieClient();
+
+  // ──────────────── Private Fetchers ────────────────
+
+  Future<int> _fetchBkCnt() async {
+    final response = await _client.dio.get('/mobile/basket/count');
+    if (response.statusCode == 200) {
+      return (response.data as Map<String, dynamic>)['count'] as int;
+    }
+    throw Exception(
+        'Failed to fetch basket count: HTTP ${response.statusCode}');
+  }
+
+  Future<User> _fetchUser() async {
+    try {
+      final response = await _client.dio.get('/mobile/user');
+      return User.fromJson(response.data);
+    } catch (e) {
+      debugPrint('_fetchUser error: $e');
+      rethrow;
+    }
+  }
+
+  Future<int> _fetchNotificationCnt() async {
+    final resp = await _client.dio.get('/mobile/home/getNotificationCnt');
+    if (resp.statusCode == 200) {
+      return (resp.data as Map<String, dynamic>)['notificationCnt'] as int;
+    }
+    throw Exception(
+        'Failed to fetch notification count: HTTP ${resp.statusCode}');
+  }
+
+  // ──────────────── Basket Count ────────────────
+
+  /// Provider에서 basketCount를 watch로 구독하여 반환 (실패 시 0)
+  int getBkCnt(BuildContext context) {
+    try {
+      return context.watch<AppStateProvider>().state.basketCount;
+    } catch (e) {
+      debugPrint('[CommonService.getBkCnt] Error: $e');
+      return 0;
+    }
+  }
+
+  /// 서버에서 basketCount를 가져와 Provider에 저장
+  Future<void> updateBasketCount(
+    BuildContext context, {
+    bool showErrorMsg = true,
+  }) async {
+    try {
+      final bkCnt = await _fetchBkCnt();
+      if (context.mounted) {
+        context.read<AppStateProvider>().setBasketCount(bkCnt);
+      }
+    } catch (e) {
+      debugPrint('[CommonService.updateBasketCount] $e');
+      if (showErrorMsg && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('장바구니 수 업데이트 중 오류가 발생했습니다.'),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      } else {
+        rethrow;
+      }
+    }
+  }
+
+  // ──────────────── User Data ────────────────
+
+  /// Provider에서 currentUser를 watch로 구독하여 반환 (실패 시 empty())
+  User getCurrentUser(
+    BuildContext context, {
+    bool showErrorMsg = true,
+  }) {
+    try {
+      if (context.mounted) {
+        return context.watch<UserProvider>().user;
+      }
+    } catch (e) {
+      debugPrint('[CommonService.getCurrentUser] Error: $e');
+      if (showErrorMsg && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('현재 사용자 정보를 가져오는데 실패했습니다.'),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+      return User.empty();
+    }
+
+    // mounted가 false일 때도 빈 사용자 객체를 리턴하도록 보장
+    return User.empty();
+  }
+
+  /// 서버에서 최신 사용자 정보 가져와 Provider에 반영
+  Future<void> updateAndSetCurrentUser(
+    BuildContext context, {
+    bool showErrorMsg = true,
+  }) async {
+    try {
+      final user = await _fetchUser();
+      if (context.mounted) {
+        context.read<UserProvider>().setUser(user);
+      }
+    } catch (e) {
+      debugPrint('[CommonService.updateAndSetCurrentUser] $e');
+      if (showErrorMsg && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('사용자 정보 업데이트 중 오류가 발생했습니다.'),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      } else {
+        rethrow;
+      }
+    }
+  }
+
+  // ──────────────── Navigation Index ────────────────
+
+  /// Provider에서 navIndex를 watch로 구독하여 반환 (실패 시 0)
+  int getNavIndex(BuildContext context) {
+    try {
+      return context.watch<AppStateProvider>().state.navIndex;
+    } catch (e) {
+      debugPrint('[CommonService.getNavIndex] Error: $e');
+      return 0;
+    }
+  }
+
+  /// Provider에 navIndex를 저장
+  void setNavIndex(BuildContext context, int index) {
+    try {
+      context.read<AppStateProvider>().setNavIndex(index);
+    } catch (e) {
+      debugPrint('[CommonService.setNavIndex] Error: $e');
+    }
+  }
+
+  /// 서버에서 notificationCnt를 받아 Provider에 저장
+  Future<void> updateNotificationCount(
+    BuildContext context, {
+    bool showErrorMsg = true,
+  }) async {
+    try {
+      final cnt = await _fetchNotificationCnt();
+      if (context.mounted) {
+        context.read<AppStateProvider>().setNotificationCount(cnt);
+      }
+    } catch (e) {
+      debugPrint('[CommonService.updateNotificationCount] $e');
+      if (showErrorMsg && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('알림 수 업데이트 중 오류가 발생했습니다.'),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      } else {
+        rethrow;
+      }
+    }
+  }
+
+  /// Provider에서 notificationCount를 watch로 구독하여 반환 (실패 시 0)
+  int getNotificationCount(BuildContext context) {
+    try {
+      return context.watch<AppStateProvider>().state.notificationCount;
+    } catch (e) {
+      debugPrint('[CommonService.getNotificationCount] $e');
+      return 0;
+    }
+  }
+
+  /// GET /mobile/comm/bank
+  /// 은행 코드 및 명칭 리스트 조회
+  Future<List<Map<String, dynamic>>> getBankInfo() async {
+    try {
+      final response = await _client.dio.get<List<dynamic>>(
+        '/mobile/comm/bank',
+      );
+      return response.data!
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+    } on DioException catch (e) {
+      debugPrint('getBankInfo Dio error: ${e.message}');
+      rethrow;
+    } catch (e) {
+      debugPrint('getBankInfo unexpected error: $e');
+      rethrow;
+    }
+  }
+
+  /// GET /mobile/comm/depositType
+  /// 예치금 구분 리스트 조회
+  Future<List<Map<String, dynamic>>> getDepositType() async {
+    try {
+      final response = await _client.dio.get<List<dynamic>>(
+        '/mobile/comm/depositType',
+      );
+      return response.data!
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+    } on DioException catch (e) {
+      debugPrint('getDepositType Dio error: ${e.message}');
+      rethrow;
+    } catch (e) {
+      debugPrint('getDepositType unexpected error: $e');
+      rethrow;
+    }
+  }
+
+  /// GET /mobile/comm/payType
+  /// 예치금 구분 리스트 조회
+  Future<List<Map<String, dynamic>>> getPayType() async {
+    try {
+      final response = await _client.dio.get<List<dynamic>>(
+        '/mobile/comm/payType',
+      );
+      return response.data!
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+    } on DioException catch (e) {
+      debugPrint('getDepositType Dio error: ${e.message}');
+      rethrow;
+    } catch (e) {
+      debugPrint('getDepositType unexpected error: $e');
+      rethrow;
+    }
+  }
+}
