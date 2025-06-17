@@ -92,7 +92,7 @@ class _UserInfoEditScreenState extends State<UserInfoEditScreen> {
     });
 
     try {
-      await _userService.updateUser(
+      await _userService.editUser(
         email: _emailController.text,
         phone: _phoneController.text,
         passwd: _passwordController.text,
@@ -165,17 +165,6 @@ class _UserInfoEditScreenState extends State<UserInfoEditScreen> {
                   TextField(
                     readOnly: true,
                     controller: _nameController,
-                    decoration: const InputDecoration(isDense: true),
-                  ),
-                  const SizedBox(height: 25),
-                  const Text('연락처'),
-                  TextField(
-                    controller: _phoneController,
-                    keyboardType: TextInputType.phone,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      PhoneNumberFormatter(), // 별도의 파일에서 임포트한 포맷터 사용
-                    ],
                     decoration: const InputDecoration(isDense: true),
                   ),
                   const SizedBox(height: 25),

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/model/user.dart';
 import 'package:industry_app_mobile/screen/login/login_screen.dart';
-import 'package:industry_app_mobile/screen/mypage/userinfo/user_info_screen.dart';
+import 'package:industry_app_mobile/screen/mypage/industry/industry_info_screen.dart';
+import 'package:industry_app_mobile/screen/mypage/user/user_info_screen.dart';
 import 'package:industry_app_mobile/service/common_service.dart';
 import 'package:industry_app_mobile/service/dio_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
@@ -138,6 +139,26 @@ class _MyPageScreenState extends State<MyPageScreen> {
                   icon: Icons.person,
                   label: '사용자 정보',
                   iconColor: Colors.orange,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const UserInfoScreen(),
+                    ),
+                  ),
+                ),
+                ListMenuItem(
+                  icon: Icons.business,
+                  label: '사업장 정보',
+                  iconColor: Colors.blue,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const IndustryInfoScreen(),
+                    ),
+                  ),
+                ),
+                ListMenuItem(
+                  icon: Icons.receipt,
+                  label: '환불 계좌 정보',
+                  iconColor: Colors.purple,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => const UserInfoScreen(),

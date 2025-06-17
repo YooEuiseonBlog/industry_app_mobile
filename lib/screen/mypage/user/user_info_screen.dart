@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/model/user.dart';
-import 'package:industry_app_mobile/screen/mypage/userinfo/user_info_edit_screen.dart';
+import 'package:industry_app_mobile/screen/mypage/user/user_info_edit_screen.dart';
 import 'package:industry_app_mobile/service/common_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
