@@ -5,7 +5,6 @@ import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:industry_app_mobile/constants/constants.dart';
-import 'package:industry_app_mobile/model/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// [DioCookieClient]는 싱글톤 패턴으로 구현되어 있으며,
@@ -100,22 +99,6 @@ class DioCookieClient {
       debugPrint('logout: cleared cookies and local sessionToken');
     } on DioException catch (e) {
       debugPrint('logout error: $e');
-      rethrow;
-    }
-  }
-
-  /// [getCurrentUser] 메서드는 현재 인증된 사용자 정보를 서버로부터 가져옵니다.
-  ///
-  /// - 사용자 정보를 [CustUser] 객체로 변환 후 반환합니다.
-  /// - [DioException]이 발생할 경우 로그를 남기고, 예외를 상위로 다시 던집니다.
-  Future<User> getCurrentUser() async {
-    try {
-      final response = await dio.get('/mobile/user/getUser');
-      debugPrint(
-          'getCurrentUser success: ${response.statusCode} / ${response.data}');
-      return User.fromJson(response.data);
-    } on DioException catch (e) {
-      debugPrint('getCurrentUser error: $e');
       rethrow;
     }
   }

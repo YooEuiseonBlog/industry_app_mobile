@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/observer/route_observer.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
 import 'package:industry_app_mobile/provider/user_provider.dart';
 import 'package:industry_app_mobile/screen/home/home_screen.dart';
 import 'package:industry_app_mobile/screen/login/login_screen.dart';
+import 'package:industry_app_mobile/screen/mypage/my_page_screen.dart';
 import 'package:provider/provider.dart';
 
 Future<void> main() async {
@@ -90,10 +92,12 @@ class MainApp extends StatelessWidget {
             labelPadding: EdgeInsets.zero,
           ),
         ),
+        navigatorObservers: [routeObserver],
         home: homePage, // 자동로그인 분기 반영
         routes: {
           '/login': (context) => const LoginScreen(),
           '/home': (context) => const HomeScreen(),
+          '/mypage': (context) => const MyPageScreen(),
         },
       ),
     );

@@ -38,7 +38,7 @@ class CustomBottomNavigationBar extends StatelessWidget {
             Navigator.pushNamed(context, "/deli");
             break;
           case 4:
-            Navigator.pushNamed(context, "/myPage");
+            Navigator.pushNamed(context, "/mypage");
             break;
         }
       },
@@ -54,9 +54,9 @@ class CustomBottomNavigationBar extends StatelessWidget {
           label: '주문내역',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.chat_bubble_outline),
-          activeIcon: Icon(Icons.chat_bubble),
-          label: '채팅',
+          icon: Icon(Icons.add_circle_outline),
+          activeIcon: Icon(Icons.add_circle),
+          label: '발주등록',
         ),
         BottomNavigationBarItem(
           icon: Icon(Icons.local_shipping_outlined),

@@ -26,7 +26,7 @@ class CommonService {
 
   Future<User> _fetchUser() async {
     try {
-      final response = await _client.dio.get('/mobile/user');
+      final response = await _client.dio.get('/mobile/idst/user');
       return User.fromJson(response.data);
     } catch (e) {
       debugPrint('_fetchUser error: $e');

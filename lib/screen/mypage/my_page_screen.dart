@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/model/user.dart';
+import 'package:industry_app_mobile/screen/login/login_screen.dart';
+import 'package:industry_app_mobile/screen/mypage/userinfo/user_info_screen.dart';
+import 'package:industry_app_mobile/service/common_service.dart';
+import 'package:industry_app_mobile/service/dio_service.dart';
+import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
+import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
+
+class MyPageScreen extends StatefulWidget {
+  static const String routeName = '/myPage';
+
+  const MyPageScreen({super.key});
+
+  @override
+  State<MyPageScreen> createState() => _MyPageScreenState();
+}
+
+class _MyPageScreenState extends State<MyPageScreen> {
+  final CommonService _commonService = CommonService();
+
+  Future<void> _submitLogout() async {
+    // 1) 로그아웃 확인 다이얼로그
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('로그아웃'),
+        content: const Text('정말 로그아웃 하시겠습니까?'),
+        actions: [
+          TextButton(
+            style: TextButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('취소'),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              backgroundColor: Colors.green,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('확인'),
+          ),
+        ],
+      ),
+    );
+
+    // 2) “확인” 선택 시에만 실제 로그아웃 실행
+    if (shouldLogout == true) {
+      await DioCookieClient().logout();
+
+      if (mounted) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+          (route) => false,
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final User user = _commonService.getCurrentUser(context);
+
+    if (user.isEmpty) {
+      return const Scaffold(
+        appBar: MobileAppBar(title: Text('마이페이지'), showSearch: false),
+        body: Center(child: Text('사용자 정보를 불러오지 못했습니다.')),
+      );
+    }
+
+    return Scaffold(
+      appBar: const MobileAppBar(
+        title: Text(
+          '마이페이지',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
+        ),
+        showSearch: false,
+      ),
+      backgroundColor: Colors.white,
+      body: Column(
+        children: [
+          Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                bottom: BorderSide(color: Color(0xFFE0E0E0), width: 1),
+              ),
+            ),
+            child: IntrinsicHeight(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Text(
+                        user.userNm,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ),
+                    const VerticalDivider(
+                      width: 32,
+                      thickness: 1,
+                      color: Color(0xFFE0E0E0),
+                    ),
+                    Center(
+                      child: Text(
+                        user.industNm,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                          color: Colors.green,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                ListMenuItem(
+                  icon: Icons.person,
+                  label: '사용자 정보',
+                  iconColor: Colors.orange,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const UserInfoScreen(),
+                    ),
+                  ),
+                ),
+                ListMenuItem(
+                  icon: Icons.logout,
+                  label: '로그아웃',
+                  iconColor: Colors.red,
+                  onTap: _submitLogout,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: const CustomBottomNavigationBar(),
+    );
+  }
+}
+
+class ListMenuItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color iconColor;
+  final VoidCallback onTap;
+
+  const ListMenuItem({
+    required this.icon,
+    required this.label,
+    required this.iconColor,
+    required this.onTap,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      child: ListTile(
+        leading: CircleAvatar(
+          radius: 24,
+          backgroundColor: iconColor.withOpacity(0.1),
+          child: Icon(icon, size: 28, color: iconColor),
+        ),
+        title: Text(
+          label,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+        ),
+        trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+        onTap: onTap,
+        tileColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+    );
+  }
+}

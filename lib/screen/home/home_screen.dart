@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/constants/home_category.dart';
+import 'package:industry_app_mobile/observer/route_observer.dart';
+import 'package:industry_app_mobile/service/common_service.dart';
 import 'package:industry_app_mobile/service/summary_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
@@ -11,57 +14,42 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with RouteAware {
   Map<String, int> _summary = {
     'soCnt': 0,
     'deliCnt': 0,
     'undeliCnt': 0,
   };
-  final _shortcuts = [
-    {
-      'icon': Icons.note_alt,
-      'label': '수주',
-      'onTap': () {/* TODO */},
-      'color': Colors.yellow.shade700,
-    },
-    {
-      'icon': Icons.description,
-      'label': '발주',
-      'onTap': () {/* TODO */},
-      'color': Colors.blue.shade700,
-    },
-    {
-      'icon': Icons.gavel,
-      'label': '경매',
-      'onTap': () {/* TODO */},
-      'color': Colors.orange.shade700,
-    },
-    {
-      'icon': Icons.compare_arrows,
-      'label': '입고/출고',
-      'onTap': () {/* TODO */},
-      'color': Colors.green.shade700,
-    },
-    {
-      'icon': Icons.inventory,
-      'label': '재고',
-      'onTap': () {/* TODO */},
-      'color': Colors.purple.shade700,
-    },
-    {
-      'icon': Icons.local_shipping,
-      'label': '배송',
-      'onTap': () {/* TODO */},
-      'color': Colors.green.shade700,
-    },
-  ];
 
+  final CommonService _commonService = CommonService();
   final SummaryService _summaryService = SummaryService();
 
   @override
   void initState() {
     super.initState();
-    _loadSummary(); // 화면이 뜰 때 요약 데이터 로드
+    _loadSummary();
+    _commonService.updateAndSetCurrentUser(context);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final modalRoute = ModalRoute.of(context);
+    if (modalRoute is PageRoute) {
+      routeObserver.subscribe(this, modalRoute);
+    }
+  }
+
+  @override
+  void didPopNext() {
+    // 뒤로 와서 화면이 다시 보여질 때마다 0으로 초기화
+    _commonService.setNavIndex(context, 0);
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
   }
 
   Future<void> _loadSummary() async {
@@ -139,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisSpacing: 16,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        children: _shortcuts.map((item) {
+        children: shortcuts.map((item) {
           return InkWell(
             onTap: item['onTap'] as void Function()?,
             borderRadius: BorderRadius.circular(8),
