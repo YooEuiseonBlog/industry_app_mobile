@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/model/user.dart';
 import 'package:industry_app_mobile/screen/login/login_screen.dart';
 import 'package:industry_app_mobile/screen/mypage/industry/industry_info_screen.dart';
+import 'package:industry_app_mobile/screen/mypage/refund/refund_bank_account_screen.dart';
 import 'package:industry_app_mobile/screen/mypage/user/user_info_screen.dart';
 import 'package:industry_app_mobile/service/common_service.dart';
 import 'package:industry_app_mobile/service/dio_service.dart';
@@ -161,7 +162,17 @@ class _MyPageScreenState extends State<MyPageScreen> {
                   iconColor: Colors.purple,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => const UserInfoScreen(),
+                      builder: (_) => const RefundBankAccountScreen(),
+                    ),
+                  ),
+                ),
+                ListMenuItem(
+                  icon: Icons.ramen_dining,
+                  label: '품목 정보',
+                  iconColor: Colors.orange,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const RefundBankAccountScreen(),
                     ),
                   ),
                 ),

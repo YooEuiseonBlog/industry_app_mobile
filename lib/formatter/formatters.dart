@@ -1,0 +1,75 @@
+import 'package:flutter/services.dart';
+
+/// 전화번호 자동 포맷터: 숫자만 입력받아 즉시 포맷팅 (예: 01012345678 → "010-1234-5678")
+class PhoneNumberFormatter extends TextInputFormatter {
+  static const maxLength = 11; // 최대 11자리
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digitsOnly = newValue.text.replaceAll(RegExp(r'[^\d]'), '');
+    if (digitsOnly.length > maxLength) {
+      return oldValue;
+    }
+
+    String formatted = digitsOnly;
+    if (digitsOnly.length >= 4 && digitsOnly.length < 8) {
+      formatted = '${digitsOnly.substring(0, 3)}-${digitsOnly.substring(3)}';
+    } else if (digitsOnly.length >= 8) {
+      formatted =
+          '${digitsOnly.substring(0, 3)}-${digitsOnly.substring(3, 7)}-${digitsOnly.substring(7)}';
+    }
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
+
+/// "YYY-ZZZZZZZC-XXX" 형식으로 14자리 계좌번호를 포맷팅하는 TextInputFormatter
+/// - YYY: 첫 3자리
+/// - ZZZZZZZ: 다음 7자리
+/// - C: 1자리
+/// - XXX: 마지막 3자리
+class AccountNumberFormatter extends TextInputFormatter {
+  static const int maxDigits = 14;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // 입력값에서 숫자만 추출
+    String digitsOnly = newValue.text.replaceAll(RegExp(r'\D'), '');
+
+    // 최대 14자리까지만 허용
+    if (digitsOnly.length > maxDigits) {
+      digitsOnly = digitsOnly.substring(0, maxDigits);
+    }
+
+    String formatted = '';
+    int length = digitsOnly.length;
+
+    if (length <= 3) {
+      // 첫번째 그룹: 최대 3자리
+      formatted = digitsOnly;
+    } else if (length <= 10) {
+      // 첫 3자리, dash, 그리고 나머지 (최대 7자리)
+      formatted = '${digitsOnly.substring(0, 3)}-${digitsOnly.substring(3)}';
+    } else {
+      // 첫 3자리, dash, 다음 7자리, dash, 그리고 나머지 (최대 3자리)
+      formatted =
+          '${digitsOnly.substring(0, 3)}-${digitsOnly.substring(3, 10)}-${digitsOnly.substring(10)}';
+    }
+
+    // 커서 위치를 마지막으로 이동
+    int selectionIndex = formatted.length;
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: selectionIndex),
+    );
+  }
+}

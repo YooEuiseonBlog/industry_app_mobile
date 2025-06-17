@@ -44,6 +44,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   void didPopNext() {
     // 뒤로 와서 화면이 다시 보여질 때마다 0으로 초기화
     _commonService.setNavIndex(context, 0);
+    _loadSummary();
   }
 
   @override
@@ -63,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   }
 
   Widget _buildHeaderSection() {
+    final user = _commonService.getCurrentUser(context);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 20,
@@ -72,24 +74,24 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         borderRadius: BorderRadius.circular(8),
         color: Colors.green,
       ),
-      child: const Row(
+      child: Row(
         children: [
           // 좌측 텍스트
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   '환영합니다.',
                   style: TextStyle(
-                    color: Colors.white70,
+                    color: Colors.white,
                     fontSize: 14,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
-                  '제로마켓님',
-                  style: TextStyle(
+                  '${user.userNm} 님',
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -99,7 +101,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             ),
           ),
           // 우측 프로필 아이콘
-          CircleAvatar(
+          const CircleAvatar(
             radius: 20,
             backgroundColor: Colors.white24,
             child: Icon(

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:industry_app_mobile/formatter/phone_number_formatter.dart';
+import 'package:industry_app_mobile/formatter/formatters.dart';
 import 'package:industry_app_mobile/model/user.dart';
 import 'package:industry_app_mobile/service/common_service.dart';
 import 'package:industry_app_mobile/service/user_service.dart';

@@ -70,4 +70,52 @@ class UserService {
       rethrow;
     }
   }
+
+  /// GET /mobile/user/info/acct
+  /// 계좌 정보 조회 (저장된 계좌가 없으면 null 반환)
+  Future<Map<String, dynamic>?> getAccountInfo() async {
+    try {
+      final response = await _client.dio.get<Map<String, dynamic>>(
+        '/mobile/idst/user/acct',
+      );
+      // 204 No Content 처리 혹은 body가 비어있으면 null
+      if (response.statusCode == 204 ||
+          response.data == null ||
+          response.data!.isEmpty) {
+        return null;
+      }
+      return response.data;
+    } on DioException catch (e) {
+      debugPrint('getAccountInfo Dio error: ${e.message}');
+      rethrow;
+    } catch (e) {
+      debugPrint('getAccountInfo unexpected error: $e');
+      rethrow;
+    }
+  }
+
+  /// POST /mobile/user/info/acct
+  /// 계좌 정보 저장/수정
+  Future<void> saveAccountInfo({
+    required String bankDiv,
+    required String bankAcctNo,
+    required String acctNm,
+  }) async {
+    try {
+      await _client.dio.post(
+        '/mobile/idst/user/acct',
+        data: {
+          'bankDiv': bankDiv,
+          'bankAcctNo': bankAcctNo,
+          'acctNm': acctNm,
+        },
+      );
+    } on DioException catch (e) {
+      debugPrint('saveAccountInfo Dio error: ${e.message}');
+      rethrow;
+    } catch (e) {
+      debugPrint('saveAccountInfo unexpected error: $e');
+      rethrow;
+    }
+  }
 }

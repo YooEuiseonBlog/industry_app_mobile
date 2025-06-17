@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:industry_app_mobile/formatter/phone_number_formatter.dart';
+import 'package:industry_app_mobile/formatter/formatters.dart';
 import 'package:industry_app_mobile/model/address_models.dart';
 import 'package:industry_app_mobile/model/user.dart';
 import 'package:industry_app_mobile/screen/mypage/industry/search_addr_screen.dart';
