@@ -9,33 +9,46 @@ class ItemService {
 
   Future<List<Map<String, dynamic>>> getItemList({
     String? itemNm,
-    String? mainCtgry,
-    String? midCtgry,
-    String? subCtgry,
+    List<String>? mainCtgryList,
+    List<String>? midCtgryList,
+    List<String>? subCtgryList,
     double? minPrice,
     double? maxPrice,
   }) async {
     try {
-      final res = await _client.dio.get('/mobile/idst/item', queryParameters: {
-        'itemNm': itemNm,
-        'mainCtgry': mainCtgry,
-        'midCtgry': midCtgry,
-        'subCtgry': subCtgry,
-        'minPrice': minPrice,
-        'maxPrice': maxPrice,
-      });
+      final queryParameters = <String, dynamic>{};
+      if (itemNm != null && itemNm.isNotEmpty) {
+        queryParameters['itemNm'] = itemNm;
+      }
+      if (mainCtgryList != null && mainCtgryList.isNotEmpty) {
+        queryParameters['mainCtgryList'] = mainCtgryList;
+      }
+      if (midCtgryList != null && midCtgryList.isNotEmpty) {
+        queryParameters['midCtgryList'] = midCtgryList;
+      }
+      if (subCtgryList != null && subCtgryList.isNotEmpty) {
+        queryParameters['subCtgryList'] = subCtgryList;
+      }
+      if (minPrice != null) {
+        queryParameters['minPrice'] = minPrice;
+      }
+      if (maxPrice != null) {
+        queryParameters['maxPrice'] = maxPrice;
+      }
 
-      // 방법1: cast
-      final items = (res.data as List).cast<Map<String, dynamic>>();
+      final res = await _client.dio.get(
+        '/mobile/idst/item',
+        queryParameters: queryParameters,
+      );
 
-      // // 방법2: map + Map.from
+      // // 또다른 방법 map + Map.from
       // final items2 = (res.data as List<dynamic>)
       //     .map((e) => Map<String, dynamic>.from(e))
       //     .toList();
 
-      return items;
+      return (res.data as List).cast<Map<String, dynamic>>();
     } on Exception catch (e) {
-      debugPrint('$e');
+      debugPrint('ItemService.getItemList error: $e');
       rethrow;
     }
   }
