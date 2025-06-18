@@ -249,4 +249,61 @@ class CommonService {
       rethrow;
     }
   }
+
+  Future<Map<String, List<String>>> _getCategories() async {
+    final res = await _client.dio.get<dynamic>('/mobile/comm/ctgry');
+    // 1) 전체 응답을 Map<String,dynamic> 으로 캐스팅
+    final data = res.data as Map<String, dynamic>;
+
+    // 2) 각 key 에 해당하는 value(List<dynamic>) 를 List<String> 으로 변환
+    final mainCtgry = List<String>.from(data['mainCtgry'] ?? <dynamic>[]);
+    final midCtgry = List<String>.from(data['midCtgry'] ?? <dynamic>[]);
+    final subCtgry = List<String>.from(data['subCtgry'] ?? <dynamic>[]);
+
+    // 3) 원하는 타입으로 맵을 만들어 반환
+    return {
+      'mainCtgry': mainCtgry,
+      'midCtgry': midCtgry,
+      'subCtgry': subCtgry,
+    };
+  }
+
+  /// 서버에서 카테고리 맵을 가져와 Provider에 반영
+  Future<void> updateCategories(
+    BuildContext context, {
+    bool showErrorMsg = true,
+  }) async {
+    try {
+      // 1) 서버 호출
+      final categories = await _getCategories();
+      // 2) Provider에 저장
+      if (context.mounted) {
+        context.read<AppStateProvider>().setCategories(categories);
+      }
+    } on DioException catch (e) {
+      debugPrint('[CommonService.updateCategories] Dio error: ${e.message}');
+      if (showErrorMsg && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('카테고리 업데이트 중 오류가 발생했습니다.'),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      } else {
+        rethrow;
+      }
+    } catch (e) {
+      debugPrint('[CommonService.updateCategories] unexpected error: $e');
+      if (showErrorMsg && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('카테고리 업데이트 중 오류가 발생했습니다.'),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    }
+  }
 }

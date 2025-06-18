@@ -41,4 +41,40 @@ class AppStateProvider extends GenericProvider<AppState> {
   void setNavIndex(int index) {
     state = state.copyWith(navIndex: index);
   }
+
+  // ───────────────────────────────────────────────────────────
+
+  /// 전체 카테고리 맵을 한 번에 설정
+  void setCategories(Map<String, List<String>> categories) {
+    state = state.copyWith(ctgry: categories);
+  }
+
+  /// 특정 카테고리(key)에 리스트를 대체 설정
+  void updateCategory(String key, List<String> values) {
+    final newMap = Map<String, List<String>>.from(state.ctgry)..[key] = values;
+    state = state.copyWith(ctgry: newMap);
+  }
+
+  /// 특정 카테고리(key)에 항목(item) 하나 추가
+  void addCategoryItem(String key, String item) {
+    final current = state.ctgry[key] ?? <String>[];
+    if (!current.contains(item)) {
+      final newList = List<String>.from(current)..add(item);
+      updateCategory(key, newList);
+    }
+  }
+
+  /// 특정 카테고리(key)에서 항목(item) 하나 제거
+  void removeCategoryItem(String key, String item) {
+    final current = state.ctgry[key];
+    if (current != null && current.contains(item)) {
+      final newList = List<String>.from(current)..remove(item);
+      updateCategory(key, newList);
+    }
+  }
+
+  /// 모든 카테고리 초기화(빈 맵)
+  void clearCategories() {
+    state = state.copyWith(ctgry: const <String, List<String>>{});
+  }
 }
