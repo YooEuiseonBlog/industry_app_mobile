@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
+import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 
 class ItemScreen extends StatefulWidget {
   const ItemScreen({super.key});
@@ -21,6 +22,18 @@ class _ItemScreenState extends State<ItemScreen> {
           ),
         ),
       ),
+      body: Padding(
+        padding: EdgeInsets.symmetric(
+          vertical: 10,
+          horizontal: 10,
+        ),
+        child: Column(
+          children: [
+            Text('test'),
+          ],
+        ),
+      ),
+      bottomNavigationBar: CustomBottomNavigationBar(),
     );
   }
 }
