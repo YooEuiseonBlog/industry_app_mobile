@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/screen/mypage/item/item_dtl_screen.dart';
 import 'package:industry_app_mobile/service/item_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/card/item_card.dart';
@@ -132,6 +133,29 @@ class _ItemScreenState extends State<ItemScreen> {
                             image: item['image1'],
                             price: item['price'],
                             mnfct: item['mnfct'],
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => ItemDtlScreen(
+                                    itemNm: item['itemNm'],
+                                    price: item['price'],
+                                    unitNm: item['unitNm'] ?? '-',
+                                    origin: item['origin'] ?? '-',
+                                    mnfct: item['unitNm'] ?? '-',
+                                    mainCtgry: item['mainCtgry'] ?? '-',
+                                    midCtgry: item['midCtgry'] ?? '-',
+                                    subCtgry: item['subCtgry'] ?? '-',
+                                    images: [
+                                      item['image1'],
+                                      item['image2'],
+                                      item['image3'],
+                                      item['image4'],
+                                      item['image5']
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
                           );
                         },
                       ),
