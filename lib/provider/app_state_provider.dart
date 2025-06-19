@@ -119,4 +119,33 @@ class AppStateProvider extends GenericProvider<AppState> {
   void clearCategories() {
     state = state.copyWith(ctgry: const Categories());
   }
+
+  // ─────────────────────────────────────────────────────────────────────
+  // ComCode 리스트 읽기/삭제 전용 메서드
+
+  /// 1. 전체 코드 테이블을 한 번에 설정
+  void setAllComCodes(Map<String, List<ComCode>> codes) {
+    state = state.copyWith(comCodes: codes);
+  }
+
+  /// 2. 특정 코드(keyName)에 해당하는 리스트만 업데이트
+  void updateComCode(String codeName, List<ComCode> list) {
+    final newMap = Map<String, List<ComCode>>.from(state.comCodes);
+    newMap[codeName] = list;
+    state = state.copyWith(comCodes: newMap);
+  }
+
+  /// 3. 전체 comCodes 맵 초기화
+  void clearAllComCodes() {
+    state = state.copyWith(comCodes: const {});
+  }
+
+  /// 4. 특정 키의 comCodes 리스트만 초기화(삭제)
+  void clearComCode(String codeName) {
+    if (state.comCodes.containsKey(codeName)) {
+      final newMap = Map<String, List<ComCode>>.from(state.comCodes);
+      newMap.remove(codeName);
+      state = state.copyWith(comCodes: newMap);
+    }
+  }
 }

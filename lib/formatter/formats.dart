@@ -47,3 +47,29 @@ DateTime? parseYyyyMMdd(String? ymd) {
   }
   return null;
 }
+
+/// 첫 번째 인자로 넘긴 값(value)이
+///  - null이거나
+///  - 빈 문자열(String)이라면 '-'
+/// 아니라면,
+///  - alt(두 번째 인자)가 주어졌으면 alt를,
+///  - 그렇지 않으면 value.toString()을 반환합니다.
+String getOrHyphen(Object? value, [Object? alt]) {
+  // 1) value가 null이거나, 빈 문자열인 경우
+  if (value == null) return '-';
+  if (value is String && value.isEmpty) return '-';
+
+  // 2) value가 유효한 경우에 alt가 주어지면 alt 반환
+  if (alt != null) {
+    if (alt is String) {
+      return alt;
+    }
+    return alt.toString();
+  }
+
+  // 3) alt가 없으면 value 반환 (String이 아니면 toString())
+  if (value is String) {
+    return value;
+  }
+  return value.toString();
+}

@@ -1,36 +1,38 @@
 // lib/model/app_state.dart
 
-/// 앱 전반의 상태를 담는 데이터 모델
 class AppState {
   final int basketCount;
   final int notificationCount;
   final int navIndex;
   final Categories ctgry;
 
+  /// 코드 테이블: 코드명 → ComCode 리스트
+  final Map<String, List<ComCode>> comCodes;
+
   const AppState({
     this.basketCount = 0,
     this.notificationCount = 0,
     this.navIndex = 0,
     this.ctgry = const Categories(),
+    this.comCodes = const {},
   });
 
-  /// 값 변경 시 편하게 복제할 수 있는 copyWith
   AppState copyWith({
     int? basketCount,
     int? notificationCount,
     int? navIndex,
     Categories? ctgry,
+    Map<String, List<ComCode>>? comCodes,
   }) {
     return AppState(
       basketCount: basketCount ?? this.basketCount,
       notificationCount: notificationCount ?? this.notificationCount,
       navIndex: navIndex ?? this.navIndex,
       ctgry: ctgry ?? this.ctgry,
+      comCodes: comCodes ?? this.comCodes,
     );
   }
 }
-
-// lib/model/categories.dart
 
 class Categories {
   final List<String> mainCtgry;
@@ -76,5 +78,27 @@ class Categories {
         'mainCtgry': mainCtgry,
         'midCtgry': midCtgry,
         'subCtgry': subCtgry,
+      };
+}
+
+class ComCode {
+  final String key;
+  final String name;
+
+  const ComCode({
+    required this.key,
+    required this.name,
+  });
+
+  factory ComCode.fromJson(Map<String, dynamic> json) {
+    return ComCode(
+      key: json['key'] as String,
+      name: json['name'] as String,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'key': key,
+        'name': name,
       };
 }

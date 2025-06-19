@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/formatter/formats.dart';
+import 'package:industry_app_mobile/service/so_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/button/gradient_button.dart';
 import 'package:industry_app_mobile/widget/image/custom_cached_network_image.dart';
@@ -18,7 +19,10 @@ class OrderReceiptDtlScreen extends StatefulWidget {
 }
 
 class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
-  // so_h_stat (공통코드)
+  late Map<String, dynamic> _soInfo;
+  late List<Map<String, dynamic>> _details;
+  final SoService soService = SoService();
+
   /// 0: 접수, 1: 수주확정, 2: 주문취소, 3: 주문거절
   Color _getColor(String stat) {
     return switch (stat) {
@@ -31,15 +35,34 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // 위젯 파라미터를 상태 변수로 복사
+    _soInfo = Map<String, dynamic>.from(widget.soInfo);
+    _details = List<Map<String, dynamic>>.from(_soInfo['details'] as List);
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
+  Future<void> _confirmOrderReceipt() async {
+    try {
+      await soService.confirmOrderReceipt(soNo: _soInfo['soNo']);
+    } on Exception catch (e) {
+      debugPrint('_confirmOrderReceipt error: $e');
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final details = widget.soInfo['details'] as List<Map<String, dynamic>>;
     return Scaffold(
-      // 상단 AppBar
       resizeToAvoidBottomInset: false,
       backgroundColor: Colors.white,
       appBar: const MobileAppBar(
         title: Text(
-          '주문 상세',
+          '수주 정보',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -49,7 +72,6 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
         showSearch: false,
         showBasket: false,
       ),
-      // 내용 영역
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -57,44 +79,60 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
             children: [
               /// [배송정보 섹션]
               ExpandableSection(
-                title: '주문정보',
+                title: '정보',
                 initiallyExpanded: true,
                 children: [
-                  InfoRow(label: '주문번호', value: widget.soInfo['poNo']),
-                  InfoRow(label: '메모', value: widget.soInfo['deliMemo']),
+                  InfoRow(
+                    label: '수주번호',
+                    value: Text(
+                      getOrHyphen(_soInfo['soNo']),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
                   InfoRow(
                     label: '배송 요청일',
-                    value: formatYyyyMMdd(widget.soInfo['deliRqstDate'], '.'),
+                    value: getOrHyphen(
+                      formatYyyyMMdd(_soInfo['deliRqstDate'], '-'),
+                    ),
+                  ),
+                  InfoRow(
+                    label: '우편번호',
+                    value: getOrHyphen(_soInfo['zipCd']),
                   ),
                   InfoRow(
                     label: '주소',
-                    value:
-                        '${(widget.soInfo['zipCd'] as String? ?? '').isNotEmpty ? '[${widget.soInfo['zipCd']}]' : ''} ${widget.soInfo['addr']}',
+                    value: getOrHyphen(_soInfo['addr']),
                   ),
                   InfoRow(
                     label: '상세주소',
-                    value: widget.soInfo['addrDtl'] as String? ?? '',
+                    value: getOrHyphen(_soInfo['addrDtl']),
                   ),
-                  InfoRow(label: '연락처', value: widget.soInfo['recUserPhone']),
-                  InfoRow(label: '주문일', value: widget.soInfo['poDate']),
+                  InfoRow(
+                    label: '주문일',
+                    value: getOrHyphen(
+                      formatYyyyMMdd(_soInfo['poDate'], '-'),
+                    ),
+                  ),
                   InfoRow(
                     label: '상태',
                     value: Text(
-                      widget.soInfo['statNm'],
+                      getOrHyphen(_soInfo['statNm']),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: _getColor(widget.soInfo['stat']),
+                        color: _getColor(_soInfo['stat']),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 15),
 
               /// [품목정보 섹션]
               ExpandableSection(
                 title: '품목정보',
-                initiallyExpanded: true,
+                initiallyExpanded: _details.isNotEmpty,
                 children: [
                   // ListView.separated 하나를 자식으로 넣습니다.
                   ListView.separated(
@@ -102,9 +140,9 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
                     shrinkWrap: true,
                     // 내부에서 스크롤 안 되게 막고,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemCount: details.length,
+                    itemCount: _details.length,
                     itemBuilder: (context, index) {
-                      final detail = details[index];
+                      final detail = _details[index];
                       return _buildItemCard(detail: detail);
                     },
                     separatorBuilder: (context, index) => const Padding(
@@ -129,10 +167,13 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
                   children: [
                     Expanded(
                       child: GradientButton(
-                          title: '뒤로가기',
-                          onTap: () {
-                            Navigator.pop(context);
-                          }),
+                        title: _soInfo['stat'] == '0' ? '수주 확정' : '뒤로가기',
+                        onTap: _soInfo['stat'] == '0'
+                            ? () {
+                                Navigator.pop(context, false);
+                              }
+                            : () {},
+                      ),
                     ),
                     const SizedBox(width: 10),
                   ],
@@ -157,11 +198,35 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            detail['itemNm'],
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  '${detail['itemNm']} (${detail['poQty'].toInt()}/${detail['deliQty'].toInt()})',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                const Text(
+                  ' | ',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                Text(
+                  '${detail['statNm']}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: Colors.blue,
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 10),
@@ -184,7 +249,7 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('가격'),
+                          const Text('금액'),
                           Text(
                             '$formattedAmnt원',
                             style: const TextStyle(
@@ -200,26 +265,17 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text(
-                            ("수량"),
+                            ('배송상태'),
                           ),
                           Text(
-                            '${detail['qty'].toInt()}개',
+                            '${detail['deliStatNm']}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.blue,
+                            ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 5),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            ("단위"),
-                          ),
-                          Text(
-                            detail['unitNm'],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
                     ],
                   ),
                 ),

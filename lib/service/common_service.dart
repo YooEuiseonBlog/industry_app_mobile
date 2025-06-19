@@ -308,4 +308,48 @@ class CommonService {
       }
     }
   }
+
+  /// GET /mobile/comm/stat
+  /// 상태 코드 그룹 전체를 가져와 Map<String, List<ComCode>>로 변환
+  Future<Map<String, List<ComCode>>> _fetchStatCodes() async {
+    final resp =
+        await _client.dio.get<Map<String, dynamic>>('/mobile/comm/stat');
+    final data = resp.data ?? {};
+    final result = <String, List<ComCode>>{};
+    data.forEach((group, rawList) {
+      final list = (rawList as List<dynamic>)
+          .map((e) => ComCode.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList();
+      result[group] = list;
+    });
+    return result;
+  }
+
+  /// Provider에 stat 코드들을 일괄 업데이트
+  Future<void> updateStatCodes(
+    BuildContext context, {
+    bool showErrorMsg = true,
+  }) async {
+    try {
+      final statMap = await _fetchStatCodes();
+      if (!context.mounted) return;
+      final provider = context.read<AppStateProvider>();
+      statMap.forEach((group, list) {
+        provider.updateComCode(group, list);
+      });
+    } catch (e) {
+      debugPrint('[CommonService.updateStatCodes] $e');
+      if (showErrorMsg && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('상태 코드 업데이트 중 오류가 발생했습니다.'),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      } else {
+        rethrow;
+      }
+    }
+  }
 }

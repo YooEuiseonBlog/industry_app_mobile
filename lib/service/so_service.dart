@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/service/dio_service.dart';
 import 'package:intl/intl.dart';
 
@@ -31,5 +33,16 @@ class SoService {
       }
     }
     return rawList;
+  }
+
+  /// 수주확정(receipt) 처리
+  /// POST /mobile/idst/so/{soNo}
+  Future<void> confirmOrderReceipt({required String soNo}) async {
+    try {
+      await _client.dio.post('/mobile/idst/so/$soNo');
+    } on DioException catch (e) {
+      debugPrint('confirmOrderReceipt error: $e');
+      rethrow;
+    }
   }
 }
