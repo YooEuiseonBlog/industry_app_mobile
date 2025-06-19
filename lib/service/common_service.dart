@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/model/app_state.dart';
 import 'package:industry_app_mobile/model/user.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
 import 'package:industry_app_mobile/provider/user_provider.dart';
@@ -275,7 +276,8 @@ class CommonService {
   }) async {
     try {
       // 1) 서버 호출
-      final categories = await _getCategories();
+      final resCategories = await _getCategories();
+      final categories = Categories.fromJson(resCategories);
       // 2) Provider에 저장
       if (context.mounted) {
         context.read<AppStateProvider>().setCategories(categories);

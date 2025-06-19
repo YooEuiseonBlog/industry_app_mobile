@@ -5,23 +5,27 @@ import 'package:industry_app_mobile/provider/generic_provider.dart';
 class AppStateProvider extends GenericProvider<AppState> {
   AppStateProvider() : super(const AppState());
 
-  /// 장바구니 수량 설정
+  // ─────────────────────────────────────────────────────────────────────
+  // 장바구니 관련
+  /// 장바구니 개수 설정
   void setBasketCount(int count) {
     state = state.copyWith(basketCount: count);
   }
 
-  /// 장바구니 수량 증가
+  /// 장바구니 개수 증가
   void addBasket(int qty) {
     state = state.copyWith(basketCount: state.basketCount + qty);
   }
 
-  /// 장바구니 수량 감소
+  /// 장바구니 개수 감소
   void removeBasket(int qty) {
     final newCount =
         (state.basketCount - qty).clamp(0, double.infinity).toInt();
     state = state.copyWith(basketCount: newCount);
   }
 
+  // ─────────────────────────────────────────────────────────────────────
+  // 알림 관련
   /// 알림 개수 설정
   void setNotificationCount(int count) {
     state = state.copyWith(notificationCount: count);
@@ -37,44 +41,82 @@ class AppStateProvider extends GenericProvider<AppState> {
     state = state.copyWith(notificationCount: 0);
   }
 
+  // ─────────────────────────────────────────────────────────────────────
+  // 네비게이션 인덱스
   /// 하단 네비게이션 인덱스 설정
   void setNavIndex(int index) {
     state = state.copyWith(navIndex: index);
   }
 
-  // ───────────────────────────────────────────────────────────
-
-  /// 전체 카테고리 맵을 한 번에 설정
-  void setCategories(Map<String, List<String>> categories) {
+  // ─────────────────────────────────────────────────────────────────────
+  // 카테고리 관련 (Categories 모델 사용)
+  /// 전체 Categories 대체
+  void setCategories(Categories categories) {
     state = state.copyWith(ctgry: categories);
   }
 
-  /// 특정 카테고리(key)에 리스트를 대체 설정
-  void updateCategory(String key, List<String> values) {
-    final newMap = Map<String, List<String>>.from(state.ctgry)..[key] = values;
-    state = state.copyWith(ctgry: newMap);
+  /// main 카테고리 교체
+  void updateMainCategories(List<String> list) {
+    state = state.copyWith(ctgry: state.ctgry.copyWith(mainCtgry: list));
   }
 
-  /// 특정 카테고리(key)에 항목(item) 하나 추가
-  void addCategoryItem(String key, String item) {
-    final current = state.ctgry[key] ?? <String>[];
-    if (!current.contains(item)) {
-      final newList = List<String>.from(current)..add(item);
-      updateCategory(key, newList);
+  /// mid 카테고리 교체
+  void updateMidCategories(List<String> list) {
+    state = state.copyWith(ctgry: state.ctgry.copyWith(midCtgry: list));
+  }
+
+  /// sub 카테고리 교체
+  void updateSubCategories(List<String> list) {
+    state = state.copyWith(ctgry: state.ctgry.copyWith(subCtgry: list));
+  }
+
+  /// main 항목 추가
+  void addMainCategory(String item) {
+    final cur = state.ctgry.mainCtgry;
+    if (!cur.contains(item)) {
+      updateMainCategories([...cur, item]);
     }
   }
 
-  /// 특정 카테고리(key)에서 항목(item) 하나 제거
-  void removeCategoryItem(String key, String item) {
-    final current = state.ctgry[key];
-    if (current != null && current.contains(item)) {
-      final newList = List<String>.from(current)..remove(item);
-      updateCategory(key, newList);
+  /// main 항목 제거
+  void removeMainCategory(String item) {
+    updateMainCategories(
+      state.ctgry.mainCtgry.where((c) => c != item).toList(),
+    );
+  }
+
+  /// mid 항목 추가
+  void addMidCategory(String item) {
+    final cur = state.ctgry.midCtgry;
+    if (!cur.contains(item)) {
+      updateMidCategories([...cur, item]);
     }
   }
 
-  /// 모든 카테고리 초기화(빈 맵)
+  /// mid 항목 제거
+  void removeMidCategory(String item) {
+    updateMidCategories(
+      state.ctgry.midCtgry.where((c) => c != item).toList(),
+    );
+  }
+
+  /// sub 항목 추가
+  void addSubCategory(String item) {
+    final cur = state.ctgry.subCtgry;
+    if (!cur.contains(item)) {
+      updateSubCategories([...cur, item]);
+    }
+  }
+
+  /// sub 항목 제거
+  void removeSubCategory(String item) {
+    updateSubCategories(
+      state.ctgry.subCtgry.where((c) => c != item).toList(),
+    );
+  }
+
+  /// 모든 카테고리 초기화
   void clearCategories() {
-    state = state.copyWith(ctgry: const <String, List<String>>{});
+    state = state.copyWith(ctgry: const Categories());
   }
 }

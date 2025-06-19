@@ -128,8 +128,7 @@ class _FilterModalContentState extends State<FilterModalContent> {
 
   @override
   Widget build(BuildContext context) {
-    final mainCtgry =
-        context.read<AppStateProvider>().state.ctgry['mainCtgry'] ?? [];
+    final mainCtgry = context.read<AppStateProvider>().state.ctgry.mainCtgry;
 
     return DefaultTabController(
       length: 2,
