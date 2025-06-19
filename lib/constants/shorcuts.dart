@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/screen/so/order_receipt_screen.dart';
+
+final shortcuts = [
+  {
+    'icon': Icons.shopping_cart,
+    'label': '발주등록',
+    'onTap': (BuildContext cxt) {
+      // 예: Navigator.of(cxt).push(...)
+      debugPrint('발주등록 tapped');
+    },
+    'color': Colors.yellow.shade700,
+  },
+  {
+    'icon': Icons.description,
+    'label': '발주내역',
+    'onTap': (BuildContext cxt) {
+      debugPrint('발주내역 tapped');
+    },
+    'color': Colors.blue.shade700,
+  },
+  {
+    'icon': Icons.description,
+    'label': '수주관리',
+    'onTap': (BuildContext cxt) {
+      debugPrint('수주관리 tapped');
+      Navigator.of(cxt).push(
+        MaterialPageRoute(
+          builder: (_) => const OrderReceiptScreen(),
+        ),
+      );
+    },
+    'color': Colors.orange.shade700,
+  },
+  {
+    'icon': Icons.gavel,
+    'label': '경매',
+    'onTap': (BuildContext cxt) {
+      debugPrint('경매 tapped');
+    },
+    'color': Colors.green.shade700,
+  },
+  {
+    'icon': Icons.inventory,
+    'label': '재고',
+    'onTap': (BuildContext cxt) {
+      debugPrint('재고 tapped');
+    },
+    'color': Colors.purple.shade700,
+  },
+  {
+    'icon': Icons.local_shipping,
+    'label': '배송',
+    'onTap': (BuildContext cxt) {
+      debugPrint('배송 tapped');
+    },
+    'color': Colors.green.shade700,
+  },
+];

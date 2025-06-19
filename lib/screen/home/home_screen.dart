@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:industry_app_mobile/constants/home_category.dart';
+import 'package:industry_app_mobile/constants/shorcuts.dart';
 import 'package:industry_app_mobile/observer/route_observer.dart';
 import 'package:industry_app_mobile/service/common_service.dart';
 import 'package:industry_app_mobile/service/summary_service.dart';
@@ -117,6 +117,8 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
 
   // 바로가기 섹션 위젯 메서드
   Widget _buildShortcutSection() {
+    // onTap: (BuildContext) → void 로 정의
+
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
@@ -131,8 +133,12 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         children: shortcuts.map((item) {
+          final onTapWithContext =
+              item['onTap'] as void Function(BuildContext)?;
           return InkWell(
-            onTap: item['onTap'] as void Function()?,
+            onTap: onTapWithContext != null
+                ? () => onTapWithContext(context)
+                : null,
             borderRadius: BorderRadius.circular(8),
             // Column 자체가 셀 크기를 꽉 채우므로…
             child: Column(
