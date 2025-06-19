@@ -60,6 +60,7 @@ class _DateFilterBarState extends State<DateFilterBar> {
           // 선택된 날짜가 있으면 Chip으로 표시
           if (_selectedDate != null) ...[
             Chip(
+              backgroundColor: Colors.white,
               label: Text(_formatter.format(_selectedDate!)),
               onDeleted: _clearDate,
             ),

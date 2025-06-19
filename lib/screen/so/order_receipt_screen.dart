@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/screen/so/order_receipt_dtl_screen.dart';
 import 'package:industry_app_mobile/service/so_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/card/data_card.dart';
@@ -89,12 +90,13 @@ class _OrderReceiptScreenState extends State<OrderReceiptScreen> {
             const SizedBox(height: 10),
             Expanded(
               child: ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
                 itemCount: _soList.length,
                 itemBuilder: (context, index) {
                   final so = _soList[index];
                   return Padding(
                     padding: const EdgeInsets.only(
-                      bottom: 10,
+                      bottom: 12,
                     ),
                     child: DataCard(
                       partnerNm: so['partnerNm'],
@@ -104,6 +106,14 @@ class _OrderReceiptScreenState extends State<OrderReceiptScreen> {
                       date2: so['deliRqstDate'],
                       amount: so['totAmnt'] ?? 0.0,
                       statColor: _getColor(so['stat']),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => OrderReceiptDtlScreen(soInfo: so),
+                          ),
+                        );
+                      },
                     ),
                   );
                 },
