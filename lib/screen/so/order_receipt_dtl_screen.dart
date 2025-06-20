@@ -506,11 +506,6 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final maxHeight = screenHeight * 0.8;
-    final soQty = widget.detail['soQty'] as double? ?? 0.0;
-    print(soQty);
-    final soNo = widget.detail['soNo'] as String;
-    final soSeq = widget.detail['soSeq'] as int;
-
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
       child: ConstrainedBox(
@@ -572,10 +567,15 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                               });
                             }
                           : null,
-                      icon: const Icon(Icons.add, color: flatGreen),
-                      label: const Text(
+                      icon: Icon(
+                        Icons.add,
+                        color: _canAdd ? flatGreen : Colors.grey,
+                      ),
+                      label: Text(
                         '추가',
-                        style: TextStyle(color: flatGreen),
+                        style: TextStyle(
+                          color: _canAdd ? flatGreen : Colors.grey,
+                        ),
                       ),
                     ),
                   ],
