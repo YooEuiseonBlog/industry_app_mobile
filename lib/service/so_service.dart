@@ -45,4 +45,23 @@ class SoService {
       rethrow;
     }
   }
+
+  /// 재고 목록 조회
+  /// GET /mobile/idst/stck?itemId={itemId}
+  Future<List<Map<String, dynamic>>> getStckList({
+    required int itemId,
+  }) async {
+    try {
+      final res = await _client.dio.get<List<dynamic>>(
+        '/mobile/idst/so/stck',
+        queryParameters: {'itemId': itemId},
+      );
+      // 최상위 List → List<Map<String, dynamic>> 로 캐스팅
+      final rawList = (res.data ?? <dynamic>[]).cast<Map<String, dynamic>>();
+      return rawList;
+    } on DioException catch (e) {
+      debugPrint('getStckList error: $e');
+      rethrow;
+    }
+  }
 }

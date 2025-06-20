@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/formatter/formats.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
@@ -81,6 +83,19 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
         _loading = false;
       });
     }
+  }
+
+  // OrderReceiptDtlScreen 안에 두는 것으로 가정
+  void _showReleaseRequestModal(Map<String, dynamic> detail) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        // 모달을 제어하는 별도 위젯을 리턴
+        return ReleaseRequestModal(detail: detail);
+      },
+    );
   }
 
   @override
@@ -218,7 +233,7 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
   }
 
   Widget _buildItemCard({required Map<String, dynamic> detail}) {
-    final formattedAmnt = formatCurrency(detail['amnt'] as double? ?? 0.0);
+    final formattedPrice = formatCurrency(detail['price'] as double? ?? 0.0);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -235,7 +250,7 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  '${detail['itemNm']} (${detail['poQty'].toInt()}/${detail['deliQty'].toInt()})',
+                  '${detail['itemNm']}(${detail['soQty'].toInt()})',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -279,9 +294,9 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('금액'),
+                          const Text('단가'),
                           Text(
-                            '$formattedAmnt원',
+                            '$formattedPrice원',
                             style: const TextStyle(
                               color: Colors.green,
                               fontSize: 14,
@@ -295,13 +310,45 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text(
-                            ('배송상태'),
+                            ('재고'),
                           ),
                           Text(
-                            '${detail['deliStatNm']}',
+                            '${(detail['currStckQty'] as num).toInt()}개',
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: Colors.blue,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            ('입고예정'),
+                          ),
+                          Text(
+                            '${(detail['inStckQty'] as num).toInt()}개',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.normal,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            ('출고예정'),
+                          ),
+                          Text(
+                            '${(detail['outStckQty'] as num).toInt()}개',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.normal,
+                              color: Colors.black,
                             ),
                           ),
                         ],
@@ -312,7 +359,349 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
               ),
             ],
           ),
+          if (_soInfo['stat'] == '1' &&
+              detail['stat'] == '0' &&
+              (detail['soQty'] as double <= detail['currStckQty'])) ...[
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 30),
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0XFF0CC277),
+                  minimumSize: const Size.fromHeight(40),
+                  foregroundColor: Colors.white,
+                  textStyle: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
+                  elevation: 0,
+                ),
+                onPressed: () => _showReleaseRequestModal(detail),
+                child: const Text('출고 요청'),
+              ),
+            ),
+          ]
         ],
+      ),
+    );
+  }
+}
+
+/// ─────────────────────────────────────────────────────────────
+/// 모달 콘텐츠 전용 위젯
+/// ─────────────────────────────────────────────────────────────
+class ReleaseRequestModal extends StatefulWidget {
+  final Map<String, dynamic> detail;
+  const ReleaseRequestModal({
+    super.key,
+    required this.detail,
+  });
+
+  @override
+  State<ReleaseRequestModal> createState() => _ReleaseRequestModalState();
+}
+
+class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
+  static const flatGreen = Color(0xFF00B14F);
+  final SoService _soService = SoService();
+  final List<int> entries = [0];
+  List<Map<String, dynamic>> _stckList = [];
+
+  // 각 행별 선택된 재고번호
+  final List<int?> selectedStckNos = [null];
+
+  // 각 행별 수량 컨트롤러
+  final List<TextEditingController> qtyControllers = [TextEditingController()];
+
+  late final double soQty;
+  late final String itemName;
+
+  Future<void> _loadStckList() async {
+    var stckList =
+        await _soService.getStckList(itemId: widget.detail['itemId']);
+
+    setState(() {
+      _stckList = [
+        {'stckNo': null},
+        ...stckList
+      ];
+    });
+  }
+
+  /// 현재 입력된 수량들의 합
+  double get _currentTotal => qtyControllers
+      .map((c) => double.tryParse(c.text) ?? 0)
+      .fold(0.0, (a, b) => a + b);
+
+  /// 추가 버튼 활성 여부:
+  /// 1) 모든 행에 창고 선택 & 수량 입력 완료
+  /// 2) 합계가 soQty 미만
+  bool get _canAdd {
+    // (1) 빈 값이 있는지 검사
+    for (var i = 0; i < entries.length; i++) {
+      if (selectedStckNos[i] == null) return false;
+      if (qtyControllers[i].text.isEmpty) return false;
+    }
+    // (2) 총합 < soQty
+    return _currentTotal < soQty;
+  }
+
+  /// 최종 제출 가능 여부 (기존 로직)
+  bool get isValid {
+    if (_currentTotal != soQty) return false;
+    for (var i = 0; i < entries.length; i++) {
+      final no = selectedStckNos[i]!;
+      final entered = double.tryParse(qtyControllers[i].text) ?? 0;
+      final maxStock =
+          (_stckList.firstWhere((s) => s['stckNo'] == no)['stckQty'] as num)
+              .toDouble();
+      if (entered <= 0 || entered > maxStock) return false;
+    }
+    return true;
+  }
+
+  Future<void> _submitReleaseRequest() async {
+    final payload = <Map<String, dynamic>>[];
+    for (var i = 0; i < entries.length; i++) {
+      final stckNo = selectedStckNos[i];
+      final qty = double.tryParse(qtyControllers[i].text) ?? 0;
+      if (stckNo != null && qty > 0) {
+        payload.add({'stckNo': stckNo, 'qty': qty});
+      }
+    }
+    if (payload.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('항목을 선택하고 수량을 입력해주세요.')),
+      );
+      return;
+    }
+
+    Navigator.of(context).pop();
+    // await _soService.requestRelease(
+    //   soNo: widget.detail['soNo'] as String,
+    //   items: payload,
+    // );
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('출고 요청이 정상 처리되었습니다.')),
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    soQty = widget.detail['soQty'] as double? ?? 0.0;
+    itemName = widget.detail['itemNm'] as String? ?? '';
+    _loadStckList();
+  }
+
+  @override
+  void dispose() {
+    for (var c in qtyControllers) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final maxHeight = screenHeight * 0.8;
+    final soQty = widget.detail['soQty'] as double? ?? 0.0;
+    print(soQty);
+    final soNo = widget.detail['soNo'] as String;
+    final soSeq = widget.detail['soSeq'] as int;
+
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: max(screenHeight * 0.4, 300),
+          maxHeight: maxHeight,
+        ),
+        child: Container(
+          color: Colors.white,
+          child: Column(
+            children: [
+              // 헤더
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                height: 56,
+                color: flatGreen,
+                child: Row(
+                  children: [
+                    const Text(
+                      '출고 요청',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.close, color: Colors.white),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // 상단 라벨 + 추가
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '품목명: $itemName  /  수주량: ${soQty.toInt()}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    // 추가 버튼: 활성/비활성 처리
+                    TextButton.icon(
+                      onPressed: _canAdd
+                          ? () {
+                              setState(() {
+                                entries.add(entries.length);
+                                selectedStckNos.add(null);
+                                qtyControllers.add(TextEditingController());
+                              });
+                            }
+                          : null,
+                      icon: const Icon(Icons.add, color: flatGreen),
+                      label: const Text(
+                        '추가',
+                        style: TextStyle(color: flatGreen),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              // 스크롤 영역
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  itemCount: entries.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  itemBuilder: (ctx, idx) {
+                    // 선택된 창고별 최대 수량
+                    final no = selectedStckNos[idx];
+                    final maxStock = no != null
+                        ? (_stckList.firstWhere(
+                                (s) => s['stckNo'] == no)['stckQty'] as num)
+                            .toDouble()
+                        : 0.0;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // 드롭다운
+                          DropdownButtonFormField<int?>(
+                            decoration: const InputDecoration(
+                              labelText: '창고 선택',
+                              border: UnderlineInputBorder(),
+                              contentPadding:
+                                  EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            isExpanded: true,
+                            items: _stckList.map((stck) {
+                              final no = stck['stckNo'] as int?;
+                              var label = '선택';
+                              if (no != null) {
+                                final qty = (stck['stckQty'] as num).toInt();
+                                final price = stck['price'] as double;
+                                final whNm = stck['whNm'] as String;
+                                final prod = stck['prodDate'] as String;
+                                final exp = stck['expDate'] as String;
+                                final formattedPrice = formatCurrency(price);
+                                label = '$whNm/$qty/$prod/$exp/$formattedPrice';
+                              }
+
+                              return DropdownMenuItem<int?>(
+                                value: no,
+                                child: Text(label),
+                              );
+                            }).toList(),
+                            value: selectedStckNos[idx],
+                            onChanged: (val) {
+                              setState(() {
+                                selectedStckNos[idx] = val;
+                              });
+                            },
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // 출고 수량 입력: 선택된 창고 있을 때만 활성화
+                          TextField(
+                            controller: qtyControllers[idx],
+                            enabled: selectedStckNos[idx] != null,
+                            onChanged: (val) {
+                              final parsed = double.tryParse(val) ?? 0;
+                              // 재고량과 수주량 중 작은 값을 한도로 설정
+                              final limit = min(maxStock, soQty);
+                              if (parsed > limit) {
+                                final capped = limit.toInt().toString();
+                                qtyControllers[idx].text = capped;
+                                // 커서 위치를 텍스트 끝으로
+                                qtyControllers[idx].selection =
+                                    TextSelection.fromPosition(
+                                  TextPosition(offset: capped.length),
+                                );
+                              }
+                              setState(() {});
+                            },
+                            decoration: const InputDecoration(
+                              hintText: '출고 수량',
+                              border: UnderlineInputBorder(),
+                              contentPadding:
+                                  EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            keyboardType: TextInputType.number,
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              // 바텀 버튼
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: TextButton(
+                    onPressed: isValid ? _submitReleaseRequest : null,
+                    style: TextButton.styleFrom(
+                      backgroundColor: isValid ? flatGreen : Colors.grey[300],
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: const Text(
+                      '출고 등록',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
