@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/formatter/formats.dart';
+import 'package:industry_app_mobile/provider/app_state_provider.dart';
 import 'package:industry_app_mobile/service/so_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/button/gradient_button.dart';
 import 'package:industry_app_mobile/widget/image/custom_cached_network_image.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 import 'package:industry_app_mobile/widget/section/expandable_section.dart';
+import 'package:provider/provider.dart';
 
 class OrderReceiptDtlScreen extends StatefulWidget {
   final Map<String, dynamic> soInfo;
@@ -22,6 +24,7 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
   late Map<String, dynamic> _soInfo;
   late List<Map<String, dynamic>> _details;
   final SoService soService = SoService();
+  bool _loading = false;
 
   /// 0: 접수, 1: 수주확정, 2: 주문취소, 3: 주문거절
   Color _getColor(String stat) {
@@ -48,10 +51,35 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
   }
 
   Future<void> _confirmOrderReceipt() async {
+    if (_loading) return;
+    setState(() {
+      _loading = true;
+    });
+
     try {
       await soService.confirmOrderReceipt(soNo: _soInfo['soNo']);
+      if (mounted) {
+        final soHStat =
+            context.read<AppStateProvider>().state.comCodes['soHStat'];
+        if (soHStat != null) {
+          final stat = soHStat.where((e) => e.key == '1').first;
+          setState(() {
+            _soInfo['stat'] = stat.key;
+            _soInfo['statNm'] = stat.name;
+          });
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('수주가 확정되었습니다.')));
+        }
+      }
     } on Exception catch (e) {
       debugPrint('_confirmOrderReceipt error: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('수주 확정이 실패하였습니다..')));
+    } finally {
+      setState(() {
+        _loading = false;
+      });
     }
   }
 
@@ -168,11 +196,13 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
                     Expanded(
                       child: GradientButton(
                         title: _soInfo['stat'] == '0' ? '수주 확정' : '뒤로가기',
-                        onTap: _soInfo['stat'] == '0'
-                            ? () {
-                                Navigator.pop(context, false);
-                              }
-                            : () {},
+                        onTap: _loading
+                            ? null
+                            : _soInfo['stat'] != '0'
+                                ? () {
+                                    Navigator.pop(context, false);
+                                  }
+                                : _confirmOrderReceipt,
                       ),
                     ),
                     const SizedBox(width: 10),

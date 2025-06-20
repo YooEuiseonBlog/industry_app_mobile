@@ -106,13 +106,14 @@ class _OrderReceiptScreenState extends State<OrderReceiptScreen> {
                       date2: so['deliRqstDate'],
                       amount: so['totAmnt'] ?? 0.0,
                       statColor: _getColor(so['stat']),
-                      onTap: () {
-                        Navigator.push(
+                      onTap: () async {
+                        await Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (_) => OrderReceiptDtlScreen(soInfo: so),
                           ),
                         );
+                        await _loadSoList();
                       },
                     ),
                   );
