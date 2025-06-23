@@ -1,7 +1,9 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:industry_app_mobile/formatter/formats.dart';
+import 'package:industry_app_mobile/formatter/formatters.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
 import 'package:industry_app_mobile/service/so_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
@@ -644,6 +646,10 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                           TextField(
                             controller: qtyControllers[idx],
                             enabled: selectedStckNos[idx] != null,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly, // 숫자만
+                              ThousandsFormatter(), // 천 단위 콤마
+                            ],
                             onChanged: (val) {
                               final parsed = double.tryParse(val) ?? 0;
                               // 재고량과 수주량 중 작은 값을 한도로 설정

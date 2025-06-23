@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 
 /// 전화번호 자동 포맷터: 숫자만 입력받아 즉시 포맷팅 (예: 01012345678 → "010-1234-5678")
 class PhoneNumberFormatter extends TextInputFormatter {
@@ -70,6 +71,32 @@ class AccountNumberFormatter extends TextInputFormatter {
     return TextEditingValue(
       text: formatted,
       selection: TextSelection.collapsed(offset: selectionIndex),
+    );
+  }
+}
+
+/// 숫자 입력에만 허용하고, 천 단위로 콤마 찍어줌
+class ThousandsFormatter extends TextInputFormatter {
+  final NumberFormat _fmt = NumberFormat.decimalPattern(); // 기본 로케일에 맞춰 , 찍음
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // 기존 콤마 제거
+    final digits = newValue.text.replaceAll(',', '');
+    if (digits.isEmpty) {
+      return newValue.copyWith(text: '');
+    }
+    // 숫자로 파싱
+    final intValue = int.parse(digits);
+    // 포맷 적용
+    final newText = _fmt.format(intValue);
+    // 캐럿(커서) 위치를 텍스트 끝으로 이동
+    return TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: newText.length),
     );
   }
 }
