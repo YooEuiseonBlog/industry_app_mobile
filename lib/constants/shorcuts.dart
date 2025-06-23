@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/screen/po/order_screen.dart';
 import 'package:industry_app_mobile/screen/so/order_receipt_screen.dart';
 
 final shortcuts = [
@@ -7,7 +8,9 @@ final shortcuts = [
     'label': '발주등록',
     'onTap': (BuildContext cxt) {
       // 예: Navigator.of(cxt).push(...)
-      debugPrint('발주등록 tapped');
+      debugPrint('발주관리');
+      Navigator.push(
+          cxt, MaterialPageRoute(builder: (_) => const OrderScreen()));
     },
     'color': Colors.yellow.shade700,
   },
