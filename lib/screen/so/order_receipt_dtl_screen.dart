@@ -88,8 +88,8 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
   }
 
   // OrderReceiptDtlScreen 안에 두는 것으로 가정
-  void _showReleaseRequestModal(Map<String, dynamic> detail) {
-    showModalBottomSheet<void>(
+  void _showReleaseRequestModal(Map<String, dynamic> detail) async {
+    final result = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -98,6 +98,21 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
         return ReleaseRequestModal(detail: detail);
       },
     );
+    if (result == true) {
+      setState(() {
+        if (mounted) {
+          final statNm = context
+              .read<AppStateProvider>()
+              .state
+              .comCodes['soDStat']!
+              .where((s) => s.key == '3')
+              .first;
+          detail['stat'] = '3';
+          detail['statNm'] = statNm.name;
+          detail['currStckQty'] -= detail['soQty'];
+        }
+      });
+    }
   }
 
   @override
@@ -407,6 +422,7 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
   static const flatGreen = Color(0xFF00B14F);
   final SoService _soService = SoService();
   final List<int> entries = [0];
+  bool _isLoading = false;
   List<Map<String, dynamic>> _stckList = [];
 
   // 각 행별 선택된 재고번호
@@ -417,6 +433,16 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
 
   late final double soQty;
   late final String itemName;
+
+  /// Service 호출만 담당하는 위젯 메서드
+  Future<void> _registerOutWh(List<Map<String, dynamic>> stocks) async {
+    await _soService.registerOutWh(
+      soNo: widget.detail['soNo'] as String,
+      soSeq: widget.detail['soSeq'] as int,
+      itemId: widget.detail['itemId'] as int,
+      stocks: stocks,
+    );
+  }
 
   Future<void> _loadStckList() async {
     var stckList =
@@ -463,6 +489,8 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
   }
 
   Future<void> _submitReleaseRequest() async {
+    if (_isLoading) return;
+
     final payload = <Map<String, dynamic>>[];
     for (var i = 0; i < entries.length; i++) {
       final stckNo = selectedStckNos[i];
@@ -478,14 +506,26 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
       return;
     }
 
-    Navigator.of(context).pop();
-    // await _soService.requestRelease(
-    //   soNo: widget.detail['soNo'] as String,
-    //   items: payload,
-    // );
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('출고 요청이 정상 처리되었습니다.')),
-    );
+    setState(() => _isLoading = true);
+
+    try {
+      await _registerOutWh(payload);
+      if (mounted) {
+        Navigator.of(context).pop(true);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('출고 요청이 정상 처리되었습니다.')),
+        );
+      }
+    } on Exception catch (e) {
+      debugPrint('_submitReleaseRequest error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('출고 요청에 실패했습니다.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
