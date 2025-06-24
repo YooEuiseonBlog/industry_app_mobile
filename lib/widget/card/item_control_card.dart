@@ -1,0 +1,265 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/formatter/formats.dart';
+
+class ItemControlCard extends StatefulWidget {
+  final String itemNm;
+  final double price;
+  final String like;
+  final String image;
+  final String mnfct;
+  final ValueChanged<String>? onLikeChanged;
+  final VoidCallback? onTap;
+  final ValueChanged<int>? onQuantityChanged;
+  final bool resetToggle;
+
+  const ItemControlCard({
+    super.key,
+    this.onLikeChanged,
+    this.onTap,
+    this.onQuantityChanged,
+    this.resetToggle = false,
+    required this.price,
+    this.like = 'N',
+    this.image = '',
+    this.mnfct = '-',
+    required this.itemNm,
+  });
+
+  @override
+  State<ItemControlCard> createState() => _ItemControlCardState();
+}
+
+class _ItemControlCardState extends State<ItemControlCard> {
+  bool _showQuantityController = false;
+  int _quantity = 0;
+
+  @override
+  void didUpdateWidget(covariant ItemControlCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.resetToggle != oldWidget.resetToggle) {
+      _quantity = 0;
+      _showQuantityController = false;
+    }
+  }
+
+  void _increment() {
+    setState(() {
+      _quantity++;
+      if (!_showQuantityController) _showQuantityController = true;
+    });
+    widget.onQuantityChanged?.call(_quantity);
+  }
+
+  void _decrement() {
+    if (_quantity > 0) {
+      setState(() => _quantity--);
+      widget.onQuantityChanged?.call(_quantity);
+      if (_quantity == 0) {
+        setState(() => _showQuantityController = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final formattedPrice = formatCurrency(widget.price);
+    final like = widget.like;
+
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: Card(
+        color: Colors.white,
+        elevation: 1.3,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        clipBehavior: Clip.hardEdge,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: CachedNetworkImage(
+                      imageUrl: widget.image,
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) =>
+                          const Center(child: CircularProgressIndicator()),
+                      errorWidget: (_, __, ___) => Container(
+                        color: Colors.grey[200],
+                        child: const Icon(Icons.broken_image),
+                      ),
+                    ),
+                  ),
+                  if (widget.onLikeChanged != null)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: LikeButton(
+                        like: like,
+                        onChanged: widget.onLikeChanged,
+                      ),
+                    ),
+
+                  // 기존 + 버튼
+                  if (!_showQuantityController)
+                    Positioned(
+                      bottom: 8,
+                      right: 8,
+                      child: IconButton.filled(
+                        onPressed: _increment,
+                        icon: const Icon(Icons.add, color: Colors.white),
+                        tooltip: 'Add',
+                        style: ButtonStyle(
+                          backgroundColor:
+                              WidgetStateProperty.all(Colors.green),
+                          shape: WidgetStateProperty.all(
+                            RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          padding:
+                              WidgetStateProperty.all(const EdgeInsets.all(4)),
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+
+                  // QuantityController 사용
+                  if (_showQuantityController)
+                    Positioned(
+                      bottom: 8,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: QuantityController(
+                          quantity: _quantity,
+                          onIncrement: _increment,
+                          onDecrement: _decrement,
+                          minWidth: 120,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.mnfct,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  Text(
+                    widget.itemNm,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '$formattedPrice원',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Colors.black87,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class LikeButton extends StatelessWidget {
+  final String? like;
+  final ValueChanged<String>? onChanged;
+  const LikeButton({
+    super.key,
+    this.like = 'N',
+    this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        if (onChanged != null) {
+          final newValue = like == 'Y' ? 'N' : 'Y';
+          onChanged!.call(newValue);
+        }
+      },
+      child: like == 'Y'
+          ? const Icon(Icons.favorite, size: 25, color: Colors.red)
+          : const Icon(Icons.favorite_border, size: 25, color: Colors.white),
+    );
+  }
+}
+
+class QuantityController extends StatelessWidget {
+  final int quantity;
+  final VoidCallback onIncrement;
+  final VoidCallback onDecrement;
+  final double minWidth;
+  final double? height;
+
+  const QuantityController({
+    super.key,
+    required this.quantity,
+    required this.onIncrement,
+    required this.onDecrement,
+    this.minWidth = 120,
+    this.height,
+  });
+
+  Widget _actionButton(IconData icon, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Icon(icon, size: 20, color: Colors.black54),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      constraints: BoxConstraints(minWidth: minWidth),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.9),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _actionButton(Icons.remove, onDecrement),
+          Text(
+            '$quantity',
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Colors.black54,
+              fontSize: 16,
+            ),
+          ),
+          _actionButton(Icons.add, onIncrement),
+        ],
+      ),
+    );
+  }
+}

@@ -4,6 +4,7 @@ import 'package:industry_app_mobile/screen/mypage/item/item_dtl_screen.dart';
 import 'package:industry_app_mobile/service/item_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/card/item_card.dart';
+import 'package:industry_app_mobile/widget/card/item_control_card.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 import 'package:provider/provider.dart';
 
@@ -186,7 +187,7 @@ class _OrderScreenState extends State<OrderScreen> {
                         ),
                         itemBuilder: (context, index) {
                           final item = _items[index];
-                          return ItemCard(
+                          return ItemControlCard(
                             itemNm: item['itemNm'],
                             image: item['image1'],
                             price: item['price'],
