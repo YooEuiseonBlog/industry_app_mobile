@@ -4,7 +4,9 @@ import 'package:industry_app_mobile/formatter/formats.dart';
 
 class ItemControlCard extends StatefulWidget {
   final String itemNm;
+  final double qty;
   final double price;
+  final bool isSelected;
   final String like;
   final String image;
   final String mnfct;
@@ -14,7 +16,7 @@ class ItemControlCard extends StatefulWidget {
   final String supplyType;
   final ValueChanged<String>? onLikeChanged;
   final VoidCallback? onTap;
-  final ValueChanged<int>? onQuantityChanged;
+  final ValueChanged<double>? onQuantityChanged;
   final bool resetToggle;
 
   const ItemControlCard({
@@ -32,6 +34,8 @@ class ItemControlCard extends StatefulWidget {
     this.openYn = 'N',
     this.industNm = '-',
     this.supplyType = '-1',
+    this.qty = 0.0,
+    this.isSelected = false,
   });
 
   @override
@@ -39,16 +43,14 @@ class ItemControlCard extends StatefulWidget {
 }
 
 class _ItemControlCardState extends State<ItemControlCard> {
-  bool _showQuantityController = false;
-  int _quantity = 0;
+  late double _quantity;
+  late bool _showQuantityController;
 
   @override
-  void didUpdateWidget(covariant ItemControlCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.resetToggle != oldWidget.resetToggle) {
-      _quantity = 0;
-      _showQuantityController = false;
-    }
+  void initState() {
+    super.initState();
+    _quantity = widget.qty;
+    _showQuantityController = widget.isSelected;
   }
 
   void _increment() {
@@ -79,15 +81,15 @@ class _ItemControlCardState extends State<ItemControlCard> {
 
     switch (widget.supplyType) {
       case '0':
-        badgeLabel = '계약'; // 계약 업체
+        badgeLabel = '견적'; // 계약 업체
         badgeColor = Colors.blue;
         break;
       case '1':
-        badgeLabel = '가상'; // 가상 업체
-        badgeColor = Colors.orange;
+        badgeLabel = '견적'; // 가상 업체
+        badgeColor = Colors.blue;
         break;
       case '2':
-        badgeLabel = '공개'; // 공개 업체
+        badgeLabel = '일반'; // 공개 업체
         badgeColor = Colors.green;
         break;
       default:
@@ -164,7 +166,7 @@ class _ItemControlCardState extends State<ItemControlCard> {
                       right: 0,
                       child: Center(
                         child: QuantityController(
-                          quantity: _quantity,
+                          quantity: _quantity.toInt(),
                           onIncrement: _increment,
                           onDecrement: _decrement,
                           minWidth: 120,
@@ -288,7 +290,7 @@ class QuantityController extends StatelessWidget {
     required this.onIncrement,
     required this.onDecrement,
     this.minWidth = 120,
-    this.height,
+    this.height = 40,
   });
 
   Widget _actionButton(IconData icon, VoidCallback onTap) {

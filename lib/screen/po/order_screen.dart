@@ -28,6 +28,53 @@ class _OrderScreenState extends State<OrderScreen> {
   List<String> _selectedCategories = [];
   List<String> _selectedSupplyTypes = [];
 
+  List<Map<String, dynamic>> get selectedItems =>
+      _items.where((item) => item['selected'] == true).toList();
+
+  // ➊ 바텀 시트 높이 상수
+  static const double _orderSheetHeight = 60.0;
+
+  // ➋ bottomSheet 에 들어갈 버튼 영역을 widget 메서드로 분리
+  Widget _buildRegOrderSheet() {
+    return SizedBox(
+      height: _orderSheetHeight,
+      width: double.infinity,
+      child: Material(
+        elevation: 8,
+        color: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              // 선택된 아이템 수
+              Text(
+                '선택된 품목 ${selectedItems.length}개',
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const Spacer(),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green,
+                  foregroundColor: Colors.white,
+                  textStyle: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                onPressed: selectedItems.isEmpty
+                    ? null
+                    : () {
+                        // 발주 등록 로직
+                      },
+                child: const Text('발주 등록'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -37,13 +84,20 @@ class _OrderScreenState extends State<OrderScreen> {
 
   Future<void> _loadItems() async {
     try {
-      final items = await _poService.getPoItemList(
+      var items = await _poService.getPoItemList(
         supplyTypes: _selectedSupplyTypes.isEmpty ? null : _selectedSupplyTypes,
         mainCategories:
             _selectedCategories.isEmpty ? null : _selectedCategories,
         minPrice: _selectedPriceRange.start,
         maxPrice: _selectedPriceRange.end,
       );
+      items = items
+          .map((i) => {
+                ...i,
+                'selected': false,
+                'qty': 0.0,
+              })
+          .toList();
       if (!mounted) return;
       setState(() => _items = items);
     } catch (e) {
@@ -170,7 +224,11 @@ class _OrderScreenState extends State<OrderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final hasSelection = selectedItems.isNotEmpty;
     return Scaffold(
+      // selectedItems 가 있을 때만 바텀 시트 표시
+      bottomSheet: hasSelection ? _buildRegOrderSheet() : null,
+
       appBar: const MobileAppBar(
         title: Text(
           '발주 등록',
@@ -180,7 +238,12 @@ class _OrderScreenState extends State<OrderScreen> {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+          padding: EdgeInsets.only(
+            top: 10,
+            left: 10,
+            right: 10,
+            bottom: hasSelection ? _orderSheetHeight + 10 : 10,
+          ),
           child: Column(
             children: [
               _buildFilterBar(),
@@ -205,9 +268,17 @@ class _OrderScreenState extends State<OrderScreen> {
                             image: item['image1'],
                             price: item['price'],
                             mnfct: item['mnfct'],
+                            qty: item['qty'],
+                            isSelected: item['selected'],
                             openYn: item['openYn'],
                             virtualYn: item['virtualYn'],
                             supplyType: item['supplyType'],
+                            onQuantityChanged: (value) {
+                              setState(() {
+                                item['qty'] = value;
+                                item['selected'] = value > 0;
+                              });
+                            },
                             // onTap: () {
                             //   Navigator.of(context).push(
                             //     MaterialPageRoute(
