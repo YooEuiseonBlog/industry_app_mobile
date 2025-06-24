@@ -169,7 +169,7 @@ class _ItemControlCardState extends State<ItemControlCard> {
                           quantity: _quantity.toInt(),
                           onIncrement: _increment,
                           onDecrement: _decrement,
-                          minWidth: 120,
+                          minWidth: 160,
                         ),
                       ),
                     ),
@@ -289,7 +289,7 @@ class QuantityController extends StatelessWidget {
     required this.quantity,
     required this.onIncrement,
     required this.onDecrement,
-    this.minWidth = 120,
+    this.minWidth = 140,
     this.height = 40,
   });
 
