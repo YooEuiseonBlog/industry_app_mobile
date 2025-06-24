@@ -1,9 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
-import 'package:industry_app_mobile/screen/mypage/item/item_dtl_screen.dart';
-import 'package:industry_app_mobile/service/item_service.dart';
+import 'package:industry_app_mobile/service/po_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
-import 'package:industry_app_mobile/widget/card/item_card.dart';
 import 'package:industry_app_mobile/widget/card/item_control_card.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 import 'package:provider/provider.dart';
@@ -23,9 +23,10 @@ class _OrderScreenState extends State<OrderScreen> {
   double maxPrice = _priceRangeMaxValue;
   late RangeValues _selectedPriceRange;
 
-  final ItemService _itemService = ItemService();
+  final PoService _poService = PoService();
   List<Map<String, dynamic>> _items = [];
   List<String> _selectedCategories = [];
+  List<String> _selectedSupplyTypes = [];
 
   @override
   void initState() {
@@ -36,18 +37,17 @@ class _OrderScreenState extends State<OrderScreen> {
 
   Future<void> _loadItems() async {
     try {
-      final items = await _itemService.getItemList(
-        mainCtgryList:
-            _selectedCategories.isNotEmpty ? _selectedCategories : null,
-        midCtgryList: null,
-        subCtgryList: null,
-        minPrice: minPrice,
-        maxPrice: maxPrice,
+      final items = await _poService.getPoItemList(
+        supplyTypes: _selectedSupplyTypes.isEmpty ? null : _selectedSupplyTypes,
+        mainCategories:
+            _selectedCategories.isEmpty ? null : _selectedCategories,
+        minPrice: _selectedPriceRange.start,
+        maxPrice: _selectedPriceRange.end,
       );
       if (!mounted) return;
       setState(() => _items = items);
     } catch (e) {
-      debugPrint('ItemScreen._loadItems error: $e');
+      debugPrint('OrderScreen._loadItems error: $e');
       if (!mounted) return;
       setState(() => _items = []);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -56,15 +56,19 @@ class _OrderScreenState extends State<OrderScreen> {
     }
   }
 
-  void _onFiltersUpdated(
-      List<String> categories, RangeValues priceRange) async {
+  void _onFiltersUpdated({
+    required List<String> categories,
+    required RangeValues priceRange,
+    required List<String> supplyTypes,
+  }) {
     setState(() {
       _selectedCategories = categories;
       _selectedPriceRange = priceRange;
+      _selectedSupplyTypes = supplyTypes;
       minPrice = priceRange.start;
       maxPrice = priceRange.end;
     });
-    await _loadItems();
+    _loadItems(); // 필터 적용해서 재조회
   }
 
   void _onRemoveFilter(String label) async {
@@ -87,7 +91,10 @@ class _OrderScreenState extends State<OrderScreen> {
         _selectedPriceRange = RangeValues(minPrice, maxPrice);
       });
     } else {
-      setState(() => _selectedCategories.remove(label));
+      setState(() {
+        _selectedCategories.remove(label);
+        _selectedSupplyTypes.remove(label);
+      });
     }
     await _loadItems();
   }
@@ -96,6 +103,7 @@ class _OrderScreenState extends State<OrderScreen> {
     final result = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (_) => FilterModalContent(
         initialCategories: _selectedCategories,
         initialPriceRange: _selectedPriceRange,
@@ -105,8 +113,9 @@ class _OrderScreenState extends State<OrderScreen> {
     );
     if (result != null) {
       _onFiltersUpdated(
-        List<String>.from(result['categories'] as List),
-        result['priceRange'] as RangeValues,
+        categories: List<String>.from(result['categories'] as List),
+        priceRange: result['priceRange'] as RangeValues,
+        supplyTypes: List<String>.from(result['supplyTypes'] as List),
       );
     }
   }
@@ -114,7 +123,10 @@ class _OrderScreenState extends State<OrderScreen> {
   /// 화면 상단의 필터 바를 그려주는 위젯 메서드
   Widget _buildFilterBar() {
     // 선택된 카테고리 + 가격 레이블 합치기
-    final display = [..._selectedCategories];
+    final display = [
+      ..._selectedCategories,
+      ..._selectedSupplyTypes,
+    ];
     if (_selectedPriceRange.start > _priceRangeMinValue ||
         _selectedPriceRange.end < _priceRangeMaxValue) {
       final label = _selectedPriceRange.start == _priceRangeMinValue
@@ -183,38 +195,42 @@ class _OrderScreenState extends State<OrderScreen> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 8,
                           mainAxisSpacing: 8,
-                          childAspectRatio: 0.75,
+                          childAspectRatio: 0.68,
                         ),
                         itemBuilder: (context, index) {
                           final item = _items[index];
                           return ItemControlCard(
+                            industNm: item['industNm'],
                             itemNm: item['itemNm'],
                             image: item['image1'],
                             price: item['price'],
                             mnfct: item['mnfct'],
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => ItemDtlScreen(
-                                    itemNm: item['itemNm'],
-                                    price: item['price'],
-                                    unitNm: item['unitNm'] ?? '-',
-                                    origin: item['origin'] ?? '-',
-                                    mnfct: item['unitNm'] ?? '-',
-                                    mainCtgry: item['mainCtgry'] ?? '-',
-                                    midCtgry: item['midCtgry'] ?? '-',
-                                    subCtgry: item['subCtgry'] ?? '-',
-                                    images: [
-                                      item['image1'],
-                                      item['image2'],
-                                      item['image3'],
-                                      item['image4'],
-                                      item['image5']
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
+                            openYn: item['openYn'],
+                            virtualYn: item['virtualYn'],
+                            supplyType: item['supplyType'],
+                            // onTap: () {
+                            //   Navigator.of(context).push(
+                            //     MaterialPageRoute(
+                            //       builder: (_) => ItemDtlScreen(
+                            //         itemNm: item['itemNm'],
+                            //         price: item['price'],
+                            //         unitNm: item['unitNm'] ?? '-',
+                            //         origin: item['origin'] ?? '-',
+                            //         mnfct: item['unitNm'] ?? '-',
+                            //         mainCtgry: item['mainCtgry'] ?? '-',
+                            //         midCtgry: item['midCtgry'] ?? '-',
+                            //         subCtgry: item['subCtgry'] ?? '-',
+                            //         images: [
+                            //           item['image1'],
+                            //           item['image2'],
+                            //           item['image3'],
+                            //           item['image4'],
+                            //           item['image5']
+                            //         ],
+                            //       ),
+                            //     ),
+                            //   );
+                            // },
                           );
                         },
                       ),
@@ -228,7 +244,6 @@ class _OrderScreenState extends State<OrderScreen> {
   }
 }
 
-/// Modal Content: 필터 옵션을 설정하는 StatefulWidget
 class FilterModalContent extends StatefulWidget {
   final List<String> initialCategories;
   final RangeValues initialPriceRange;
@@ -248,104 +263,222 @@ class FilterModalContent extends StatefulWidget {
 }
 
 class _FilterModalContentState extends State<FilterModalContent> {
+  static const Color flatGreen = Color(0xFF00B14F);
+
   late List<String> categories;
   late RangeValues range;
+  // ① 새로 추가된: 계약/가상/공개 필터 상태 관리
+  late List<String> supplyTypes;
 
   @override
   void initState() {
     super.initState();
     categories = List.from(widget.initialCategories);
     range = widget.initialPriceRange;
+    supplyTypes = []; // 'contract', 'virtual', 'open' 중 선택된 값들
   }
 
   @override
   Widget build(BuildContext context) {
-    final mainCtgry = context.read<AppStateProvider>().state.ctgry.mainCtgry;
+    final maxHeight = MediaQuery.of(context).size.height * 0.6;
 
-    return DefaultTabController(
-      length: 2,
-      child: Container(
-        height: MediaQuery.of(context).size.height * 0.6,
-        padding: const EdgeInsets.all(16),
-        color: Colors.white,
-        child: Column(
-          children: [
-            const TabBar(
-              indicatorColor: Colors.green,
-              labelColor: Colors.green,
-              unselectedLabelColor: Colors.grey,
-              tabs: [Tab(text: '카테고리'), Tab(text: '가격')],
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  // 카테고리 선택
-                  SingleChildScrollView(
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: mainCtgry.map((c) {
-                        final sel = categories.contains(c);
-                        return ChoiceChip(
-                          label: Text(c),
-                          selected: sel,
-                          onSelected: (yes) {
-                            setState(() {
-                              if (yes) {
-                                categories.add(c);
-                              } else {
-                                categories.remove(c);
-                              }
-                            });
-                          },
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                  // 가격 선택
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: max(300, MediaQuery.of(context).size.height * 0.4),
+          maxHeight: maxHeight,
+        ),
+        child: Container(
+          color: Colors.white,
+          child: DefaultTabController(
+            length: 2,
+            child: Column(
+              children: [
+                // ───────── 헤더 ─────────
+                Container(
+                  height: 56,
+                  color: flatGreen,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
                     children: [
-                      Text(
-                        '${range.start.toInt()}원 ~ ${range.end.toInt()}원',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 16),
-                      RangeSlider(
-                        values: range,
-                        min: widget.priceMin,
-                        max: widget.priceMax,
-                        divisions: ((widget.priceMax - widget.priceMin) ~/ 1000)
-                            .toInt(),
-                        labels: RangeLabels(
-                          range.start.toInt().toString(),
-                          range.end.toInt().toString(),
-                        ),
-                        onChanged: (r) => setState(() => range = r),
+                      const Text('필터',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18)),
+                      const Spacer(),
+                      IconButton(
+                        icon: const Icon(Icons.close, color: Colors.white),
+                        onPressed: () => Navigator.of(context).pop(),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(48),
                 ),
-                onPressed: () => Navigator.pop(context, {
-                  'categories': categories,
-                  'priceRange': range,
-                }),
-                child: const Text('적용',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-              ),
+                const Divider(height: 1, thickness: 1),
+
+                // ───────── 탭바 ─────────
+                const TabBar(
+                  indicatorColor: flatGreen,
+                  indicatorWeight: 3,
+                  labelColor: flatGreen,
+                  unselectedLabelColor: Colors.grey,
+                  tabs: [
+                    Tab(text: '업체 & 카테고리'),
+                    Tab(text: '가격'),
+                  ],
+                ),
+                const Divider(height: 1, thickness: 1),
+
+                // ───────── 탭뷰 ─────────
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      // 첫 번째 탭: 계약/가상/공개 + 카테고리 + 가격
+                      SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 20,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // 1) 계약/가상/공개 필터칩
+                            const Text(
+                              '업체 종류',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                FilterChip(
+                                  label: const Text('계약'),
+                                  selected: supplyTypes.contains('계약'),
+                                  onSelected: (sel) => setState(() {
+                                    sel
+                                        ? supplyTypes.add('계약')
+                                        : supplyTypes.remove('계약');
+                                  }),
+                                ),
+                                FilterChip(
+                                  label: const Text('가상'),
+                                  selected: supplyTypes.contains('가상'),
+                                  onSelected: (sel) => setState(() {
+                                    sel
+                                        ? supplyTypes.add('가상')
+                                        : supplyTypes.remove('가상');
+                                  }),
+                                ),
+                                FilterChip(
+                                  label: const Text('공개'),
+                                  selected: supplyTypes.contains('공개'),
+                                  onSelected: (sel) => setState(() {
+                                    sel
+                                        ? supplyTypes.add('공개')
+                                        : supplyTypes.remove('공개');
+                                  }),
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: 24),
+
+                            // 2) 카테고리 칩
+                            const Text(
+                              '카테고리',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: context
+                                  .read<AppStateProvider>()
+                                  .state
+                                  .ctgry
+                                  .mainCtgry
+                                  .map((c) {
+                                final sel = categories.contains(c);
+                                return ChoiceChip(
+                                  label: Text(c),
+                                  selected: sel,
+                                  onSelected: (yes) => setState(() {
+                                    yes
+                                        ? categories.add(c)
+                                        : categories.remove(c);
+                                  }),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // ── 2) 가격 슬라이더
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '가격: ${range.start.toInt()}원 ~ ${range.end.toInt()}원',
+                              style: const TextStyle(
+                                  fontSize: 14, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 10),
+                            RangeSlider(
+                              values: range,
+                              min: widget.priceMin,
+                              max: widget.priceMax,
+                              divisions:
+                                  ((widget.priceMax - widget.priceMin) ~/ 1000)
+                                      .toInt(),
+                              labels: RangeLabels(
+                                range.start.toInt().toString(),
+                                range.end.toInt().toString(),
+                              ),
+                              onChanged: (r) => setState(() => range = r),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // ───────── 적용 버튼 ─────────
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: flatGreen,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed: () {
+                      Navigator.of(context).pop({
+                        'categories': categories,
+                        'priceRange': range,
+                        'supplyTypes': supplyTypes, // ② 클릭된 필터 타입도 반환
+                      });
+                    },
+                    child: const Text('적용',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -8,6 +8,10 @@ class ItemControlCard extends StatefulWidget {
   final String like;
   final String image;
   final String mnfct;
+  final String virtualYn;
+  final String openYn;
+  final String industNm;
+  final String supplyType;
   final ValueChanged<String>? onLikeChanged;
   final VoidCallback? onTap;
   final ValueChanged<int>? onQuantityChanged;
@@ -24,6 +28,10 @@ class ItemControlCard extends StatefulWidget {
     this.image = '',
     this.mnfct = '-',
     required this.itemNm,
+    this.virtualYn = 'N',
+    this.openYn = 'N',
+    this.industNm = '-',
+    this.supplyType = '-1',
   });
 
   @override
@@ -65,6 +73,27 @@ class _ItemControlCardState extends State<ItemControlCard> {
   Widget build(BuildContext context) {
     final formattedPrice = formatCurrency(widget.price);
     final like = widget.like;
+    // 1) 계약(virtual=N & open=N) → 2) 가상(virtual=Y) → 3) 공개(open=Y)
+    late final String badgeLabel;
+    late final Color badgeColor;
+
+    switch (widget.supplyType) {
+      case '0':
+        badgeLabel = '계약'; // 계약 업체
+        badgeColor = Colors.blue;
+        break;
+      case '1':
+        badgeLabel = '가상'; // 가상 업체
+        badgeColor = Colors.orange;
+        break;
+      case '2':
+        badgeLabel = '공개'; // 공개 업체
+        badgeColor = Colors.green;
+        break;
+      default:
+        badgeLabel = ''; // 그 외 (-1 등)
+        badgeColor = Colors.transparent;
+    }
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -142,6 +171,27 @@ class _ItemControlCardState extends State<ItemControlCard> {
                         ),
                       ),
                     ),
+
+                  Positioned(
+                    left: 8,
+                    top: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: badgeColor,
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Text(
+                        badgeLabel,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -151,24 +201,42 @@ class _ItemControlCardState extends State<ItemControlCard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    widget.mnfct,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                  Text(
-                    widget.itemNm,
+                    widget.industNm,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        widget.itemNm,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        widget.mnfct,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.normal,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '$formattedPrice원',
                     style: const TextStyle(
                       fontSize: 14,
-                      color: Colors.black87,
+                      color: Colors.blue,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
