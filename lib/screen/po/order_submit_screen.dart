@@ -128,7 +128,7 @@ class _OrderSubmitScreenState extends State<OrderSubmitScreen> {
       await _poService.submitOrder(
         zipCd: _zipCdController.text.trim(),
         addr: _addrController.text.trim(),
-        addrDtl: _addrController.text.trim(),
+        addrDtl: _addrDtlController.text.trim(),
         deliRqstDate: _selectedDate!,
         items: _poItems,
       );
