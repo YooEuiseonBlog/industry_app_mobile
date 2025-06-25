@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/observer/route_observer.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
 import 'package:industry_app_mobile/screen/po/order_submit_screen.dart';
 import 'package:industry_app_mobile/service/po_service.dart';
@@ -16,7 +17,7 @@ class OrderScreen extends StatefulWidget {
   State<OrderScreen> createState() => _OrderScreenState();
 }
 
-class _OrderScreenState extends State<OrderScreen> {
+class _OrderScreenState extends State<OrderScreen> with RouteAware {
   static const double _priceRangeMinValue = 0;
   static const double _priceRangeMaxValue = 100000;
 
@@ -32,8 +33,9 @@ class _OrderScreenState extends State<OrderScreen> {
   List<Map<String, dynamic>> get selectedItems =>
       _items.where((item) => item['selected'] == true).toList();
 
-  // ➊ 바텀 시트 높이 상수
   static const double _orderSheetHeight = 60.0;
+
+  bool _resetToggle = false;
 
   // ➋ bottomSheet 에 들어갈 버튼 영역을 widget 메서드로 분리
   Widget _buildRegOrderSheet() {
@@ -86,6 +88,32 @@ class _OrderScreenState extends State<OrderScreen> {
     super.initState();
     _selectedPriceRange = RangeValues(minPrice, maxPrice);
     _loadItems();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    routeObserver.subscribe(this, ModalRoute.of(context) as PageRoute<dynamic>);
+  }
+
+  @override
+  void didPopNext() {
+    // OrderSubmitScreen에서 pop() 되어 돌아왔을 때 호출됩니다.
+    setState(() {
+      // 1) clear your model
+      for (final item in _items) {
+        item['qty'] = 0.0;
+        item['selected'] = false;
+      }
+      // 2) flip the toggle to notify children
+      _resetToggle = !_resetToggle;
+    });
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
   }
 
   Future<void> _loadItems() async {
@@ -285,6 +313,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                 item['selected'] = value > 0;
                               });
                             },
+                            resetToggle: _resetToggle,
                           );
                         },
                       ),

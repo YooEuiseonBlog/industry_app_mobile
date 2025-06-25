@@ -24,7 +24,6 @@ class ItemControlCard extends StatefulWidget {
     this.onLikeChanged,
     this.onTap,
     this.onQuantityChanged,
-    this.resetToggle = false,
     required this.price,
     this.like = 'N',
     this.image = '',
@@ -36,6 +35,7 @@ class ItemControlCard extends StatefulWidget {
     this.supplyType = '-1',
     this.qty = 0.0,
     this.isSelected = false,
+    this.resetToggle = false,
   });
 
   @override
@@ -51,6 +51,18 @@ class _ItemControlCardState extends State<ItemControlCard> {
     super.initState();
     _quantity = widget.qty;
     _showQuantityController = widget.isSelected;
+  }
+
+  @override
+  void didUpdateWidget(covariant ItemControlCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // whenever the parent flips resetToggle, re-sync to the new props:
+    if (widget.resetToggle != oldWidget.resetToggle) {
+      setState(() {
+        _quantity = widget.qty;
+        _showQuantityController = widget.isSelected;
+      });
+    }
   }
 
   void _increment() {
