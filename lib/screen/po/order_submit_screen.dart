@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/formatter/formats.dart';
 import 'package:industry_app_mobile/model/address_models.dart';
 import 'package:industry_app_mobile/screen/mypage/industry/search_addr_screen.dart';
+import 'package:industry_app_mobile/screen/po/order_success_screen.dart';
+import 'package:industry_app_mobile/service/po_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/button/gradient_button.dart';
 import 'package:industry_app_mobile/widget/image/custom_cached_network_image.dart';
@@ -23,15 +25,23 @@ class OrderSubmitScreen extends StatefulWidget {
 
 class _OrderSubmitScreenState extends State<OrderSubmitScreen> {
   late List<Map<String, dynamic>> _poItems;
-  final bool _loading = false;
+  bool _isLoading = false;
   final TextEditingController _memoController = TextEditingController();
   final TextEditingController _zipCdController = TextEditingController();
   final TextEditingController _addrController = TextEditingController();
   final TextEditingController _addrDtlController = TextEditingController();
   final TextEditingController _dateController = TextEditingController();
+  final PoService _poService = PoService();
+
   final FocusNode _memoFocusNode = FocusNode();
   final FocusNode _addrDtlFocusNode = FocusNode();
   DateTime? _selectedDate;
+
+  double get _poAmnt => _poItems.fold(
+        0.0,
+        (prev, curr) =>
+            prev + (curr['price'] as double) * (curr['qty'] as double),
+      );
 
   @override
   void initState() {
@@ -94,6 +104,52 @@ class _OrderSubmitScreenState extends State<OrderSubmitScreen> {
     }
   }
 
+  Future<void> _submitOrder() async {
+    if (_isLoading) return;
+    _isLoading = true;
+    try {
+      if (_addrController.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('주소를 검색해서 넣어주세요.')));
+        return;
+      }
+      if (_addrDtlController.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('상세주소를 입력해주세요.')));
+        return;
+      }
+
+      if (_selectedDate == null || _dateController.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('배송요청일을 입력해주세요.')));
+        return;
+      }
+
+      await _poService.submitOrder(
+        zipCd: _zipCdController.text.trim(),
+        addr: _addrController.text.trim(),
+        addrDtl: _addrController.text.trim(),
+        deliRqstDate: _selectedDate!,
+        items: _poItems,
+      );
+
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const OrderSuccessScreen(),
+          ),
+        );
+      }
+    } on Exception catch (e) {
+      debugPrint('$e');
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -101,7 +157,7 @@ class _OrderSubmitScreenState extends State<OrderSubmitScreen> {
       backgroundColor: Colors.white,
       appBar: const MobileAppBar(
         title: Text(
-          '발주 신청',
+          '발주신청',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -247,8 +303,8 @@ class _OrderSubmitScreenState extends State<OrderSubmitScreen> {
                   children: [
                     Expanded(
                       child: GradientButton(
-                        title: '발주하기',
-                        onTap: _loading ? null : () {},
+                        title: '${formatCurrency(_poAmnt)}원 발주신청',
+                        onTap: _submitOrder,
                       ),
                     ),
                     const SizedBox(width: 10),

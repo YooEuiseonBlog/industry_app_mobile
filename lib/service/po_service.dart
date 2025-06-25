@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/service/dio_service.dart';
+import 'package:intl/intl.dart';
 
 class PoService {
   final DioCookieClient _client;
@@ -40,6 +41,43 @@ class PoService {
     } catch (e) {
       debugPrint('getPoItemList Unexpected error: $e');
       return [];
+    }
+  }
+
+  /// 주문 정보를 서버에 제출합니다.
+  Future<void> submitOrder({
+    required String zipCd,
+    required String addr,
+    required String addrDtl,
+    required DateTime deliRqstDate,
+    String? memo,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    try {
+      final payload = <String, dynamic>{
+        'zipCd': zipCd,
+        'addr': addr,
+        'addrDtl': addrDtl,
+        'deliRqstDate': DateFormat('yyyy-MM-dd').format(deliRqstDate),
+        'memo': memo ?? '',
+        'items': items,
+      };
+
+      final Response<void> res = await _client.dio.post<void>(
+        '/mobile/idst/po',
+        data: payload,
+      );
+
+      if (res.statusCode != 200) {
+        throw Exception('발주 제출에 실패했습니다. [${res.statusCode}]');
+      }
+    } on DioException catch (e) {
+      debugPrint(
+          'submitOrder DioError: ${e.response?.statusCode} ${e.message}');
+      rethrow;
+    } catch (e) {
+      debugPrint('submitOrder Unexpected error: $e');
+      rethrow;
     }
   }
 }
