@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:industry_app_mobile/observer/route_observer.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
 import 'package:industry_app_mobile/provider/user_provider.dart';
@@ -61,6 +62,17 @@ class MainApp extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         scrollBehavior: NoGlowScrollBehavior(),
+        // 1. 로컬라이제이션 델리게이트 등록
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        // 2. 지원할 로케일 지정
+        supportedLocales: const [
+          Locale('en', 'US'),
+          Locale('ko', 'KR'),
+        ],
         themeMode: ThemeMode.light, // 다크모드 무시
         theme: ThemeData(
           scaffoldBackgroundColor: Colors.white,

@@ -14,12 +14,15 @@ class ExpandableSection extends StatelessWidget {
   /// 섹션 안에 들어갈 자식 위젯 리스트
   final List<Widget> children;
 
+  final CrossAxisAlignment? crossAxisAlignment;
+
   const ExpandableSection({
     super.key,
     required this.title,
     this.initiallyExpanded = false,
     this.onExpansionChanged,
     required this.children,
+    this.crossAxisAlignment,
   });
 
   @override
@@ -66,6 +69,7 @@ class ExpandableSection extends StatelessWidget {
           ),
           initiallyExpanded: initiallyExpanded,
           onExpansionChanged: onExpansionChanged,
+          expandedCrossAxisAlignment: crossAxisAlignment,
           children: children,
         ),
       ),

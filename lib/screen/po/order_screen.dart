@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
+import 'package:industry_app_mobile/screen/po/order_submit_screen.dart';
 import 'package:industry_app_mobile/service/po_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/card/item_control_card.dart';
@@ -65,6 +66,11 @@ class _OrderScreenState extends State<OrderScreen> {
                     ? null
                     : () {
                         // 발주 등록 로직
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) =>
+                                    OrderSubmitScreen(poItems: selectedItems)));
                       },
                 child: const Text('발주 등록'),
               ),
@@ -279,29 +285,6 @@ class _OrderScreenState extends State<OrderScreen> {
                                 item['selected'] = value > 0;
                               });
                             },
-                            // onTap: () {
-                            //   Navigator.of(context).push(
-                            //     MaterialPageRoute(
-                            //       builder: (_) => ItemDtlScreen(
-                            //         itemNm: item['itemNm'],
-                            //         price: item['price'],
-                            //         unitNm: item['unitNm'] ?? '-',
-                            //         origin: item['origin'] ?? '-',
-                            //         mnfct: item['unitNm'] ?? '-',
-                            //         mainCtgry: item['mainCtgry'] ?? '-',
-                            //         midCtgry: item['midCtgry'] ?? '-',
-                            //         subCtgry: item['subCtgry'] ?? '-',
-                            //         images: [
-                            //           item['image1'],
-                            //           item['image2'],
-                            //           item['image3'],
-                            //           item['image4'],
-                            //           item['image5']
-                            //         ],
-                            //       ),
-                            //     ),
-                            //   );
-                            // },
                           );
                         },
                       ),
