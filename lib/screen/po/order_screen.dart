@@ -336,6 +336,10 @@ class FilterModalContent extends StatefulWidget {
 class _FilterModalContentState extends State<FilterModalContent> {
   static const Color flatGreen = Color(0xFF00B14F);
 
+  // ① 필터 칩 레이블 상수로 추출
+  static const String filterEstimateLabel = '견적';
+  static const String filterNormalLabel = '일반';
+
   late List<String> categories;
   late RangeValues range;
   // ① 새로 추가된: 계약/가상/공개 필터 상태 관리
@@ -428,30 +432,24 @@ class _FilterModalContentState extends State<FilterModalContent> {
                               runSpacing: 8,
                               children: [
                                 FilterChip(
-                                  label: const Text('계약'),
-                                  selected: supplyTypes.contains('계약'),
+                                  label: const Text(filterEstimateLabel),
+                                  selected:
+                                      supplyTypes.contains(filterEstimateLabel),
                                   onSelected: (sel) => setState(() {
                                     sel
-                                        ? supplyTypes.add('계약')
-                                        : supplyTypes.remove('계약');
+                                        ? supplyTypes.add(filterEstimateLabel)
+                                        : supplyTypes
+                                            .remove(filterEstimateLabel);
                                   }),
                                 ),
                                 FilterChip(
-                                  label: const Text('가상'),
-                                  selected: supplyTypes.contains('가상'),
+                                  label: const Text(filterNormalLabel),
+                                  selected:
+                                      supplyTypes.contains(filterNormalLabel),
                                   onSelected: (sel) => setState(() {
                                     sel
-                                        ? supplyTypes.add('가상')
-                                        : supplyTypes.remove('가상');
-                                  }),
-                                ),
-                                FilterChip(
-                                  label: const Text('공개'),
-                                  selected: supplyTypes.contains('공개'),
-                                  onSelected: (sel) => setState(() {
-                                    sel
-                                        ? supplyTypes.add('공개')
-                                        : supplyTypes.remove('공개');
+                                        ? supplyTypes.add(filterNormalLabel)
+                                        : supplyTypes.remove(filterNormalLabel);
                                   }),
                                 ),
                               ],
