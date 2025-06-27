@@ -47,8 +47,13 @@ class ItemCard extends StatelessWidget {
                 placeholder: (_, __) =>
                     const Center(child: CircularProgressIndicator()),
                 errorWidget: (_, __, ___) => Container(
+                  width: double.infinity, // 부모의 가로 최대
+                  height: double.infinity, // 부모의 세로 최대
                   color: Colors.grey[200],
-                  child: const Icon(Icons.broken_image),
+                  child: const Center(
+                    child: Icon(Icons.broken_image,
+                        size: 48, color: Colors.black38),
+                  ),
                 ),
               ),
             ),

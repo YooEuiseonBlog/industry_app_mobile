@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/screen/stck/stck_list_dtl_screen.dart';
-import 'package:industry_app_mobile/service/po_service.dart';
+import 'package:industry_app_mobile/service/stck_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
-import 'package:industry_app_mobile/widget/card/po_card.dart';
+import 'package:industry_app_mobile/widget/card/stck_card.dart';
+import 'package:industry_app_mobile/widget/card/stck_item_card.dart';
 import 'package:industry_app_mobile/widget/filterbar/date_filter_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 
@@ -14,14 +15,14 @@ class StckListScreen extends StatefulWidget {
 }
 
 class _StckListScreenState extends State<StckListScreen> {
-  List<Map<String, dynamic>> _poList = [];
-  final PoService _poService = PoService();
+  List<Map<String, dynamic>> _stckList = [];
+  final StckService _stckService = StckService();
   DateTime? _selectedDate;
 
   @override
   void initState() {
     super.initState();
-    _loadPoList();
+    _loadStckList();
   }
 
   @override
@@ -29,10 +30,10 @@ class _StckListScreenState extends State<StckListScreen> {
     super.dispose();
   }
 
-  Future<void> _loadPoList() async {
+  Future<void> _loadStckList() async {
     try {
       // 선택된 날짜(_selectedDate)를 soDate 파라미터로 넘깁니다.
-      _poList = await _poService.getPoList(poDate: _selectedDate);
+      _stckList = await _stckService.getStckTotalList();
       setState(() {});
     } catch (e) {
       debugPrint('Error fetching SO list: $e');
@@ -79,38 +80,32 @@ class _StckListScreenState extends State<StckListScreen> {
               initialDate: _selectedDate,
               onDateChanged: (date) {
                 _selectedDate = date;
-                _loadPoList();
+                _loadStckList();
               },
             ),
             const SizedBox(height: 10),
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                itemCount: _poList.length,
+              child: GridView.builder(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  childAspectRatio: 0.65,
+                  crossAxisSpacing: 8,
+                ),
+                itemCount: _stckList.length,
                 itemBuilder: (context, index) {
-                  final poMap = _poList[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(
-                      bottom: 12,
-                    ),
-                    child: PoCard(
-                      partnerNm: poMap['partnerNm'],
-                      statNm1: poMap['statNm'],
-                      no: poMap['poNo'],
-                      date1: poMap['poDate'],
-                      date2: poMap['deliRqstDate'],
-                      amount: poMap['amnt'] ?? 0.0,
-                      statColor: _getColor(poMap['stat']),
-                      onTap: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => StckListDtlScreen(poMap: poMap),
-                          ),
-                        );
-                        await _loadPoList();
-                      },
-                    ),
+                  final stckMap = _stckList[index];
+                  return StckItemCard(
+                    itemNm: stckMap['itemNm'],
+                    image: stckMap['image1'],
+                    onTap: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => StckListDtlScreen(poMap: stckMap),
+                        ),
+                      );
+                      await _loadStckList();
+                    },
                   );
                 },
               ),

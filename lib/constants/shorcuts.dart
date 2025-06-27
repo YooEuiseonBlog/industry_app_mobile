@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/screen/po/order_list_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_screen.dart';
 import 'package:industry_app_mobile/screen/so/order_receipt_screen.dart';
+import 'package:industry_app_mobile/screen/stck/stck_list_screen.dart';
 
 final shortcuts = [
   {
@@ -49,7 +50,8 @@ final shortcuts = [
     'icon': Icons.inventory,
     'label': '재고',
     'onTap': (BuildContext cxt) {
-      debugPrint('재고 tapped');
+      Navigator.push(
+          cxt, MaterialPageRoute(builder: (_) => const StckListScreen()));
     },
     'color': Colors.purple.shade700,
   },
