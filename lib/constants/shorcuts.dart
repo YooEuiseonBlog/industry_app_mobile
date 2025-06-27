@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/screen/po/order_list_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_screen.dart';
 import 'package:industry_app_mobile/screen/so/order_receipt_screen.dart';
 
@@ -18,7 +19,8 @@ final shortcuts = [
     'icon': Icons.description,
     'label': '발주내역',
     'onTap': (BuildContext cxt) {
-      debugPrint('발주내역 tapped');
+      Navigator.push(
+          cxt, MaterialPageRoute(builder: (_) => const OrderListScreen()));
     },
     'color': Colors.blue.shade700,
   },

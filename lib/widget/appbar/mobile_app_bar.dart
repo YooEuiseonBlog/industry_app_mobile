@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final Widget? title;
+  final dynamic title;
   final bool showSearch;
   final bool showNotification;
   final bool showBasket;
@@ -18,6 +18,28 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.leading,
     this.isHome = false,
   });
+
+  Widget get _titleWidget {
+    if (title != null) {
+      if (title is String) {
+        return Text(
+          title,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        );
+      } else {
+        return title;
+      }
+    } else {
+      return const Text(
+        '조은뜰',
+        style: TextStyle(
+            color: Colors.green, fontSize: 20, fontWeight: FontWeight.w900),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,15 +66,7 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
                 }
               }
             : null,
-        child: title ??
-            const Text(
-              '조은뜰',
-              style: TextStyle(
-                color: Colors.green,
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
+        child: _titleWidget,
       ),
       leading: leading,
       actions: [

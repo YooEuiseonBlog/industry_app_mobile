@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/screen/so/order_receipt_dtl_screen.dart';
 import 'package:industry_app_mobile/service/so_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
-import 'package:industry_app_mobile/widget/card/data_card.dart';
+import 'package:industry_app_mobile/widget/card/so_card.dart';
 import 'package:industry_app_mobile/widget/filterbar/date_filter_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 
@@ -98,7 +98,7 @@ class _OrderReceiptScreenState extends State<OrderReceiptScreen> {
                     padding: const EdgeInsets.only(
                       bottom: 12,
                     ),
-                    child: DataCard(
+                    child: SoCard(
                       partnerNm: so['partnerNm'],
                       statNm1: so['statNm'],
                       no: so['soNo'],

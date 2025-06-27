@@ -8,6 +8,33 @@ class PoService {
 
   PoService({DioCookieClient? client}) : _client = client ?? DioCookieClient();
 
+  /// industCd에 해당하는 PO 헤더 리스트를 가져옵니다.
+  Future<List<Map<String, dynamic>>> getPoList({
+    DateTime? poDate,
+  }) async {
+    try {
+      final query = <String, dynamic>{
+        if (poDate != null) 'poDate': DateFormat('yyyy-MM-dd').format(poDate),
+      };
+
+      final Response<List<dynamic>> res = await _client.dio.get<List<dynamic>>(
+        '/mobile/idst/po',
+        queryParameters: query,
+      );
+
+      if (res.statusCode == 200 && res.data != null) {
+        return res.data!.cast<Map<String, dynamic>>();
+      }
+      return [];
+    } on DioException catch (e) {
+      debugPrint('getPoList DioError: ${e.response?.statusCode} ${e.message}');
+      return [];
+    } catch (e) {
+      debugPrint('getPoList Unexpected error: $e');
+      return [];
+    }
+  }
+
   /// industCd에 해당하는 PO 아이템 리스트를 필터와 함께 가져옵니다.
   Future<List<Map<String, dynamic>>> getPoItemList({
     List<String>? supplyTypes,
@@ -26,7 +53,7 @@ class PoService {
       };
 
       final Response<List<dynamic>> res = await _client.dio.get<List<dynamic>>(
-        '/mobile/idst/po',
+        '/mobile/idst/po/item',
         queryParameters: query,
       );
 

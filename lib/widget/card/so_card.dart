@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/formatter/formats.dart';
 
-class DataCard extends StatelessWidget {
+class SoCard extends StatelessWidget {
   final String no;
   final String partnerNm;
   final String stat1;
@@ -14,7 +14,7 @@ class DataCard extends StatelessWidget {
   final Color? statColor;
   final VoidCallback? onTap;
 
-  const DataCard({
+  const SoCard({
     super.key,
     this.no = '-',
     this.partnerNm = '-',
