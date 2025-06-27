@@ -36,9 +36,14 @@ class _DateFilterBarState extends State<DateFilterBar> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _selectedDate ?? now,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      firstDate: DateTime(now.year - 100),
+      lastDate: DateTime(now.year + 100),
+      helpText: '배송 요청일 선택', // 상단 안내 텍스트
+      cancelText: '취소', // 취소 버튼
+      confirmText: '확인', // 확인 버튼
+      locale: const Locale('ko'), // 한국 로케일
     );
+
     if (picked != null) {
       setState(() => _selectedDate = picked);
       widget.onDateChanged(_selectedDate);
