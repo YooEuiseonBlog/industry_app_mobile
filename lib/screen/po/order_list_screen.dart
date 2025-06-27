@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/screen/po/order_list_dtl_screen.dart';
 import 'package:industry_app_mobile/screen/so/order_receipt_dtl_screen.dart';
 import 'package:industry_app_mobile/service/po_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
@@ -88,24 +89,24 @@ class _OrderListScreenState extends State<OrderListScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 5),
                 itemCount: _poList.length,
                 itemBuilder: (context, index) {
-                  final po = _poList[index];
+                  final poMap = _poList[index];
                   return Padding(
                     padding: const EdgeInsets.only(
                       bottom: 12,
                     ),
                     child: PoCard(
-                      partnerNm: po['partnerNm'],
-                      statNm1: po['statNm'],
-                      no: po['poNo'],
-                      date1: po['poDate'],
-                      date2: po['deliRqstDate'],
-                      amount: po['amnt'] ?? 0.0,
-                      statColor: _getColor(po['stat']),
+                      partnerNm: poMap['partnerNm'],
+                      statNm1: poMap['statNm'],
+                      no: poMap['poNo'],
+                      date1: poMap['poDate'],
+                      date2: poMap['deliRqstDate'],
+                      amount: poMap['amnt'] ?? 0.0,
+                      statColor: _getColor(poMap['stat']),
                       onTap: () async {
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => OrderReceiptDtlScreen(soInfo: po),
+                            builder: (_) => OrderListDtlScreen(poMap: poMap),
                           ),
                         );
                         await _loadPoList();
