@@ -242,8 +242,7 @@ class _OrderSubmitScreenState extends State<OrderSubmitScreen> {
                     onTap: () async {
                       await _showDatePicker();
                     },
-                    borderColor:
-                        _addrDtlFocusNode.hasFocus ? Colors.green : Colors.grey,
+                    borderColor: Colors.grey,
                   ),
                   const SizedBox(height: 12),
                   const Text(
