@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/formatter/formats.dart';
-import 'package:industry_app_mobile/provider/app_state_provider.dart';
-import 'package:industry_app_mobile/service/so_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/button/gradient_button.dart';
 import 'package:industry_app_mobile/widget/image/custom_cached_network_image.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 import 'package:industry_app_mobile/widget/section/expandable_section.dart';
-import 'package:provider/provider.dart';
 
 class OrderListDtlScreen extends StatefulWidget {
   final Map<String, dynamic> poMap;
@@ -23,18 +20,27 @@ class OrderListDtlScreen extends StatefulWidget {
 class _OrderListDtlScreenState extends State<OrderListDtlScreen> {
   late Map<String, dynamic> _poMap;
   late List<Map<String, dynamic>> _items;
-  final SoService soService = SoService();
-  final bool _loading = false;
 
   // so_h_stat (공통코드)
   /// 0: 접수, 1: 수주확정, 2: 주문취소, 3: 주문거절
-  Color _getColor(String stat) {
+  Color _getPoStatColor(String stat) {
     return switch (stat) {
       '0' => Colors.grey, // 접수
       '1' => Colors.orange, // 발주 취소
       '2' => Colors.red, // 벌주 거절
       '3' => Colors.blue, // 부분 입고
       '4' => Colors.green,
+      _ => Colors.black, // 기타
+    };
+  }
+
+  Color _getDeliStatColor(String stat) {
+    return switch (stat) {
+      '-1' => Colors.grey, // 상품 준비
+      '0' => Colors.blueGrey, // 배송 접수
+      '1' => Colors.purple, // 배송 접수 승인
+      '2' => Colors.blue, // 배송 중
+      '3' => Colors.green, // 배송 완료
       _ => Colors.black, // 기타
     };
   }
@@ -126,19 +132,21 @@ class _OrderListDtlScreenState extends State<OrderListDtlScreen> {
                       getOrHyphen(_poMap['statNm']),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: _getColor(_poMap['stat']),
+                        color: _getPoStatColor(_poMap['stat']),
                       ),
                     ),
                   ),
-                  InfoRow(
-                    label: '배송상태',
-                    value: Text(
-                      getOrHyphen(_poMap['deliStatNm']),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
+                  if (!['1', '2'].contains(_poMap['stat']))
+                    InfoRow(
+                      label: '배송상태',
+                      value: Text(
+                        getOrHyphen(_poMap['deliStatNm']),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: _getDeliStatColor(_poMap['deliStat']),
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
               const SizedBox(height: 15),
@@ -222,21 +230,23 @@ class _OrderListDtlScreenState extends State<OrderListDtlScreen> {
                     fontSize: 16,
                   ),
                 ),
-                const Text(
-                  ' | ',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                if (!['1', '2'].contains(_poMap['stat'])) ...[
+                  const Text(
+                    ' | ',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
-                ),
-                Text(
-                  '${item['deliStatNm']}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: Colors.blue,
+                  Text(
+                    '${item['deliStatNm']}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: Colors.blue,
+                    ),
                   ),
-                ),
+                ]
               ],
             ),
           ),
