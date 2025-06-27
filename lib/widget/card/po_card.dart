@@ -108,7 +108,7 @@ class PoCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('수주금액'),
+                const Text('발주금액'),
                 Text(
                   '$formattedAmnt원',
                   style: const TextStyle(
