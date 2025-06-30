@@ -17,6 +17,7 @@ class StckListScreen extends StatefulWidget {
 }
 
 class _StckListScreenState extends State<StckListScreen> {
+  List<String> _selectKeywords = [];
   List<Map<String, dynamic>> _stckList = [];
   final StckService _stckService = StckService();
 
@@ -61,8 +62,19 @@ class _StckListScreenState extends State<StckListScreen> {
               initialExpDate: parseExpDate!,
               initialQuantity: stckMap['stckQty'],
               // 네 가지 값을 한 번에
-              onApply: (double newQty, double newPrice, DateTime newProd,
-                  DateTime newExp) {
+              onApply: (
+                double newQty,
+                double newPrice,
+                DateTime newProd,
+                DateTime newExp,
+              ) {
+                _stckService.updateStckData(
+                  stckNo: stckMap['stckNo'],
+                  price: newPrice,
+                  stckQty: newQty,
+                  prodDate: newProd,
+                  expDate: newExp,
+                );
                 setState(() {
                   stckMap['stckQty'] = newQty;
                   stckMap['price'] = newPrice;
@@ -81,14 +93,15 @@ class _StckListScreenState extends State<StckListScreen> {
   Future<void> _loadStckList() async {
     try {
       // 선택된 날짜(_selectedDate)를 soDate 파라미터로 넘깁니다.
-      _stckList = await _stckService.getStckTotalList();
+      _stckList =
+          await _stckService.getStckTotalList(itemNmList: _selectKeywords);
       setState(() {});
     } catch (e) {
       debugPrint('Error fetching SO list: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('수주 데이터를 가져오는 중에 에러가 발생했습니다.'),
+            content: Text('재고 데이터를 가져오는 중에 에러가 발생했습니다.'),
           ),
         );
       }
@@ -112,8 +125,15 @@ class _StckListScreenState extends State<StckListScreen> {
           children: [
             // ─── 상단 단일 날짜 필터 바 ───────────────────
             SearchFilterBar(
-              onRemove: (value) {},
-              onSearch: (value) {},
+              onRemove: (String keyword) {
+                _selectKeywords =
+                    _selectKeywords.where((kw) => kw != keyword).toList();
+                _loadStckList();
+              },
+              onSearch: (List<String> keywords) {
+                _selectKeywords = keywords;
+                _loadStckList();
+              },
             ),
             const SizedBox(height: 10),
             Expanded(
@@ -188,10 +208,12 @@ class _StckItemEditModalContentState extends State<StckItemEditModalContent> {
   late DateTime _selectedProdDate;
   late DateTime _selectedExpDate;
 
+  late bool _isLoading;
+
   @override
   void initState() {
     super.initState();
-
+    _isLoading = false;
     _selectedProdDate = widget.initialProdDate;
     _selectedExpDate = widget.initialExpDate;
 
@@ -387,29 +409,40 @@ class _StckItemEditModalContentState extends State<StckItemEditModalContent> {
                       foregroundColor: Colors.white,
                     ),
                     onPressed: () {
+                      if (_isLoading) return;
+                      setState(() {
+                        _isLoading = true;
+                      });
                       // 1) 길이/포맷 검증
-                      final pText = _priceController.text.replaceAll(',', '');
-                      final qText = _qtyController.text;
-                      final prodText = _prodDateController.text;
-                      final expText = _expDateController.text;
-                      if (pText.isEmpty ||
-                          qText.isEmpty ||
-                          prodText.length != 10 ||
-                          expText.length != 10) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('모든 값을 정확히 입력하세요')));
-                        return;
+                      try {
+                        final pText = _priceController.text.replaceAll(',', '');
+                        final qText = _qtyController.text;
+                        final prodText = _prodDateController.text;
+                        final expText = _expDateController.text;
+                        if (pText.isEmpty ||
+                            qText.isEmpty ||
+                            prodText.length != 10 ||
+                            expText.length != 10) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('모든 값을 정확히 입력하세요')));
+                          return;
+                        }
+
+                        // 2) 파싱
+                        final newPrice = int.parse(pText).toDouble();
+                        final newQty = int.parse(qText).toDouble();
+                        final newProd =
+                            DateFormat('yyyy-MM-dd').parse(prodText);
+                        final newExp = DateFormat('yyyy-MM-dd').parse(expText);
+
+                        // 3) 콜백 & 닫기
+                        Navigator.pop(context);
+                        widget.onApply(newQty, newPrice, newProd, newExp);
+                      } finally {
+                        setState(() {
+                          _isLoading = false;
+                        });
                       }
-
-                      // 2) 파싱
-                      final newPrice = int.parse(pText).toDouble();
-                      final newQty = int.parse(qText).toDouble();
-                      final newProd = DateFormat('yyyy-MM-dd').parse(prodText);
-                      final newExp = DateFormat('yyyy-MM-dd').parse(expText);
-
-                      // 3) 콜백 & 닫기
-                      Navigator.pop(context);
-                      widget.onApply(newQty, newPrice, newProd, newExp);
                     },
                     child: const Text('적용'),
                   ),
