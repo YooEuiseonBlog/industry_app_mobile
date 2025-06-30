@@ -42,6 +42,8 @@ class ItemCard extends StatelessWidget {
             // 이미지 + 좋아요 + 수량 컨트롤러
             Expanded(
               child: CachedNetworkImage(
+                width: double.infinity, // 부모의 가로 최대
+                height: double.infinity, // 부모의 세로 최대
                 imageUrl: image ?? '',
                 fit: BoxFit.cover,
                 placeholder: (_, __) =>
