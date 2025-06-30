@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/screen/deli/deli_list_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_list_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_screen.dart';
 import 'package:industry_app_mobile/screen/so/order_receipt_screen.dart';
@@ -59,7 +60,8 @@ final shortcuts = [
     'icon': Icons.local_shipping,
     'label': '배송',
     'onTap': (BuildContext cxt) {
-      debugPrint('배송 tapped');
+      Navigator.push(
+          cxt, MaterialPageRoute(builder: (_) => const DeliListScreen()));
     },
     'color': Colors.green.shade700,
   },

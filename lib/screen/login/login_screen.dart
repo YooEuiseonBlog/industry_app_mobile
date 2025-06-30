@@ -80,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
         MaterialPageRoute(builder: (_) => const HomeScreen()),
         (route) => false,
       );
-    } on DioException catch (e, stacktrace) {
+    } on DioException catch (e) {
       debugPrint('$e');
       // 로그인 자체 실패
       _showErrorDialog('아이디 또는 비밀번호가 잘못되었습니다.');
