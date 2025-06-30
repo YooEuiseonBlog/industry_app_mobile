@@ -9,12 +9,12 @@ class SearchFilterBar extends StatefulWidget {
   final DateTime? initialDate;
 
   /// 날짜가 변경되었을 때 호출되는 콜백
-  final void Function(DateTime? date) onDateChanged;
+  final void Function(DateTime? date) onSearchSubmitted;
 
   const SearchFilterBar({
     super.key,
     this.initialDate,
-    required this.onDateChanged,
+    required this.onSearchSubmitted,
   });
 
   @override
@@ -46,13 +46,13 @@ class _SearchFilterBarState extends State<SearchFilterBar> {
 
     if (picked != null) {
       setState(() => _selectedDate = picked);
-      widget.onDateChanged(_selectedDate);
+      widget.onSearchSubmitted(_selectedDate);
     }
   }
 
   void _clearDate() {
     setState(() => _selectedDate = null);
-    widget.onDateChanged(null);
+    widget.onSearchSubmitted(null);
   }
 
   @override

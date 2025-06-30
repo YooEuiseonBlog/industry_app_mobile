@@ -137,7 +137,10 @@ class StckItemCard extends StatelessWidget {
                       Text(
                         '$formattedPrice원',
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),

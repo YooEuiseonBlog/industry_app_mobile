@@ -100,3 +100,34 @@ class ThousandsFormatter extends TextInputFormatter {
     );
   }
 }
+
+/// YYYY-MM-DD 형식으로 자동 포맷팅해주는 TextInputFormatter
+/// - 숫자만 입력받아 즉시 포맷팅 (예: 20250630 → "2025-06-30")
+class DateInputFormatter extends TextInputFormatter {
+  static const int maxDigits = 8; // YYYYMMDD
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // 숫자만 남기기
+    final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    // 최대 8자리까지만
+    final truncated =
+        digits.length > maxDigits ? digits.substring(0, maxDigits) : digits;
+
+    final buffer = StringBuffer();
+    for (int i = 0; i < truncated.length; i++) {
+      buffer.write(truncated[i]);
+      // 4번째, 6번째 자리 뒤에 하이픈 추가
+      if (i == 3 || i == 5) buffer.write('-');
+    }
+
+    final formatted = buffer.toString();
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
