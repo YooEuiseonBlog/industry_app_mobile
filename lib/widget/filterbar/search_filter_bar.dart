@@ -1,20 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
-/// 상단에 단일 날짜를 선택할 수 있는 필터 바
-/// 달력 아이콘을 눌러 DatePicker를 띄우고, 선택된 날짜는 Chip으로 표시됩니다.
-/// Chip의 × 버튼을 누르면 필터가 해제되어 전체 조회로 전환됩니다.
+/// 상단에 검색 다이얼로그를 띄워 결과를 Chip으로 표시하는 필터 바
+/// onSearch: 다이얼로그에서 쉼표 입력 후 키워드를 리스트로 반환
+/// onRemove: mobile Chip 삭제 시 해당 키워드를 반환
 class SearchFilterBar extends StatefulWidget {
-  /// 초기 선택일 (nullable)
-  final DateTime? initialDate;
-
-  /// 날짜가 변경되었을 때 호출되는 콜백
-  final void Function(DateTime? date) onSearchSubmitted;
+  final ValueChanged<List<String>> onSearch;
+  final ValueChanged<String> onRemove;
 
   const SearchFilterBar({
     super.key,
-    this.initialDate,
-    required this.onSearchSubmitted,
+    required this.onSearch,
+    required this.onRemove,
   });
 
   @override
@@ -22,37 +18,30 @@ class SearchFilterBar extends StatefulWidget {
 }
 
 class _SearchFilterBarState extends State<SearchFilterBar> {
-  DateTime? _selectedDate;
-  final DateFormat _formatter = DateFormat('yyyy-MM-dd');
+  List<String> _keywords = [];
 
-  @override
-  void initState() {
-    super.initState();
-    _selectedDate = widget.initialDate;
-  }
-
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
+  Future<void> _openKeywordDialog() async {
+    final result = await showDialog<List<String>>(
       context: context,
-      initialDate: _selectedDate ?? now,
-      firstDate: DateTime(now.year - 100),
-      lastDate: DateTime(now.year + 100),
-      helpText: '배송 요청일 선택', // 상단 안내 텍스트
-      cancelText: '취소', // 취소 버튼
-      confirmText: '확인', // 확인 버튼
-      locale: const Locale('ko'), // 한국 로케일
+      builder: (_) => const Dialog(
+        backgroundColor: Colors.white,
+        insetPadding: EdgeInsets.all(16),
+        child: _KeywordDialog(),
+      ),
     );
-
-    if (picked != null) {
-      setState(() => _selectedDate = picked);
-      widget.onSearchSubmitted(_selectedDate);
+    if (result != null && result.isNotEmpty) {
+      setState(() {
+        _keywords = result;
+      });
+      widget.onSearch(_keywords);
     }
   }
 
-  void _clearDate() {
-    setState(() => _selectedDate = null);
-    widget.onSearchSubmitted(null);
+  void _removeKeyword(String kw) {
+    setState(() {
+      _keywords.remove(kw);
+    });
+    widget.onRemove(kw);
   }
 
   @override
@@ -62,22 +51,68 @@ class _SearchFilterBarState extends State<SearchFilterBar> {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
-          // 선택된 날짜가 있으면 Chip으로 표시
-          if (_selectedDate != null) ...[
-            Chip(
-              backgroundColor: Colors.white,
-              label: Text(_formatter.format(_selectedDate!)),
-              onDeleted: _clearDate,
-            ),
-          ],
-          // Spacer를 넣어 칩(또는 빈 공간)과 버튼을 분리
-          const Spacer(),
-          // 달력 아이콘: 클릭 시 DatePicker 활성화
+          if (_keywords.isNotEmpty)
+            Expanded(
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _keywords.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (_, idx) {
+                  final kw = _keywords[idx];
+                  return Chip(
+                    backgroundColor: Colors.white,
+                    label: Text(kw),
+                    onDeleted: () => _removeKeyword(kw),
+                  );
+                },
+              ),
+            )
+          else
+            const Spacer(),
           IconButton(
-            icon: const Icon(Icons.calendar_today),
-            onPressed: _pickDate,
+            icon: const Icon(Icons.search),
+            onPressed: _openKeywordDialog,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 다이얼로그: 쉼표 구분으로 키워드를 입력하고, Enter 시 분리하여 반환
+class _KeywordDialog extends StatefulWidget {
+  const _KeywordDialog({super.key});
+
+  @override
+  State<_KeywordDialog> createState() => _KeywordDialogState();
+}
+
+class _KeywordDialogState extends State<_KeywordDialog> {
+  final TextEditingController _controller = TextEditingController();
+
+  void _submit(String text) {
+    final parts = text.split(',');
+    final List<String> result = [];
+    for (var part in parts) {
+      final kw = part.trim();
+      if (kw.isNotEmpty && !result.contains(kw)) {
+        result.add(kw);
+      }
+    }
+    Navigator.of(context).pop(result);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: const InputDecoration(
+          hintText: '쉼표로 키워드를 구분하고 Enter를 누르세요',
+        ),
+        onSubmitted: _submit,
       ),
     );
   }

@@ -5,7 +5,7 @@ import 'package:industry_app_mobile/formatter/formatters.dart';
 import 'package:industry_app_mobile/service/stck_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/card/stck_item_card.dart';
-import 'package:industry_app_mobile/widget/filterbar/date_filter_bar.dart';
+import 'package:industry_app_mobile/widget/filterbar/search_filter_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 import 'package:intl/intl.dart';
 
@@ -19,7 +19,6 @@ class StckListScreen extends StatefulWidget {
 class _StckListScreenState extends State<StckListScreen> {
   List<Map<String, dynamic>> _stckList = [];
   final StckService _stckService = StckService();
-  DateTime? _selectedDate;
 
   @override
   void initState() {
@@ -112,12 +111,9 @@ class _StckListScreenState extends State<StckListScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // ─── 상단 단일 날짜 필터 바 ───────────────────
-            DateFilterBar(
-              initialDate: _selectedDate,
-              onDateChanged: (date) {
-                _selectedDate = date;
-                _loadStckList();
-              },
+            SearchFilterBar(
+              onRemove: (value) {},
+              onSearch: (value) {},
             ),
             const SizedBox(height: 10),
             Expanded(
