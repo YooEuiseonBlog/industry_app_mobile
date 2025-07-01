@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
-import 'package:industry_app_mobile/screen/po/order_list_dtl_screen.dart';
-import 'package:industry_app_mobile/service/po_service.dart';
+import 'package:industry_app_mobile/screen/deli/deli_list_dtl_screen.dart';
+import 'package:industry_app_mobile/service/deli_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
-import 'package:industry_app_mobile/widget/card/po_card.dart';
+import 'package:industry_app_mobile/widget/card/deli_card.dart';
 import 'package:industry_app_mobile/widget/filterbar/date_filter_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 import 'package:provider/provider.dart';
@@ -16,14 +16,14 @@ class DeliListScreen extends StatefulWidget {
 }
 
 class _DeliListScreenState extends State<DeliListScreen> {
-  List<Map<String, dynamic>> _poList = [];
-  final PoService _poService = PoService();
+  List<Map<String, dynamic>> _deliList = [];
+  final DeliService _deliService = DeliService();
   DateTime? _selectedDate;
 
   @override
   void initState() {
     super.initState();
-    _loadPoList();
+    _loadDeliList();
   }
 
   @override
@@ -31,34 +31,21 @@ class _DeliListScreenState extends State<DeliListScreen> {
     super.dispose();
   }
 
-  Future<void> _loadPoList() async {
+  Future<void> _loadDeliList() async {
     try {
       // 선택된 날짜(_selectedDate)를 soDate 파라미터로 넘깁니다.
-      _poList = await _poService.getPoList(poDate: _selectedDate);
+      _deliList = await _deliService.getDeliList(deliDate: _selectedDate);
       setState(() {});
     } catch (e) {
       debugPrint('Error fetching SO list: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('수주 데이터를 가져오는 중에 에러가 발생했습니다.'),
+            content: Text('배송 데이터를 가져오는 중에 에러가 발생했습니다.'),
           ),
         );
       }
     }
-  }
-
-  // so_h_stat (공통코드)
-  /// 0: 접수, 1: 수주확정, 2: 주문취소, 3: 주문거절
-  Color _getColor(String stat) {
-    return switch (stat) {
-      '0' => Colors.grey, // 접수
-      '1' => Colors.orange, // 발주 취소
-      '2' => Colors.red, // 벌주 거절
-      '3' => Colors.blue, // 부분 입고
-      '4' => Colors.green,
-      _ => Colors.black, // 기타
-    };
   }
 
   @override
@@ -89,7 +76,7 @@ class _DeliListScreenState extends State<DeliListScreen> {
                     initialDate: _selectedDate,
                     onDateChanged: (date) {
                       _selectedDate = date;
-                      _loadPoList();
+                      _loadDeliList();
                     },
                   ),
                 ),
@@ -106,29 +93,34 @@ class _DeliListScreenState extends State<DeliListScreen> {
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 5),
-                itemCount: _poList.length,
+                itemCount: _deliList.length,
                 itemBuilder: (context, index) {
-                  final poMap = _poList[index];
+                  final deliMap = _deliList[index];
+                  final items = (deliMap['items'] as List<dynamic>)
+                      .cast<Map<String, dynamic>>();
+                  final amnt =
+                      items.fold(0.0, (prev, curr) => prev + curr['deliAmnt']);
                   return Padding(
                     padding: const EdgeInsets.only(
                       bottom: 12,
                     ),
-                    child: PoCard(
-                      partnerNm: poMap['partnerNm'],
-                      statNm1: poMap['statNm'],
-                      no: poMap['poNo'],
-                      date1: poMap['poDate'],
-                      date2: poMap['deliRqstDate'],
-                      amount: poMap['amnt'] ?? 0.0,
-                      statColor: _getColor(poMap['stat']),
+                    child: DeliCard(
+                      invcNo: deliMap['invcNo'] as String? ?? '-',
+                      stat: deliMap['stat'],
+                      statNm: deliMap['statNm'],
+                      deliDiv: deliMap['deliDiv'],
+                      deliDivNm: deliMap['deliDivNm'] as String? ?? '-',
+                      partnerNm: deliMap['partnerCom']['industNm'],
+                      deliDate: deliMap['deliDate'],
+                      amount: amnt,
                       onTap: () async {
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => OrderListDtlScreen(poMap: poMap),
+                            builder: (_) => DeliListDtlScreen(deliMap: deliMap),
                           ),
                         );
-                        await _loadPoList();
+                        await _loadDeliList();
                       },
                     ),
                   );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/formatter/formats.dart';
 
 /// 공통 Card + ExpansionTile 섹션 위젯
 class ExpandableSection extends StatelessWidget {
@@ -96,7 +97,7 @@ class InfoRow extends StatelessWidget {
     Widget valueWidget;
     if (value is String) {
       valueWidget = Text(
-        value,
+        getOrHyphen(value),
         style: const TextStyle(fontSize: 14),
       );
     } else if (value is Widget) {
