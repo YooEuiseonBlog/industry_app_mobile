@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
 import 'package:industry_app_mobile/screen/deli/deli_list_dtl_screen.dart';
+import 'package:industry_app_mobile/screen/deli/reg_deli_screen.dart.dart';
 import 'package:industry_app_mobile/service/deli_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/card/deli_card.dart';
@@ -56,7 +57,7 @@ class _DeliListScreenState extends State<DeliListScreen> {
 
     return Scaffold(
       appBar: const MobileAppBar(
-        title: '배송관리',
+        title: '배송 관리',
         showBasket: false,
         showSearch: false,
       ),
@@ -81,7 +82,14 @@ class _DeliListScreenState extends State<DeliListScreen> {
                   ),
                 ),
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const RegDeliScreen(),
+                      ),
+                    );
+                  },
                   icon: const Icon(
                     Icons.add,
                     size: 30,

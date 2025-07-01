@@ -9,12 +9,16 @@ class AppState {
   /// 코드 테이블: 코드명 → ComCode 리스트
   final Map<String, List<ComCode>> comCodes;
 
+  /// 배송업체(raw Map) 리스트
+  final List<Map<String, dynamic>> deliComList;
+
   const AppState({
     this.basketCount = 0,
     this.notificationCount = 0,
     this.navIndex = 0,
     this.ctgry = const Categories(),
     this.comCodes = const {},
+    this.deliComList = const [],
   });
 
   AppState copyWith({
@@ -23,6 +27,7 @@ class AppState {
     int? navIndex,
     Categories? ctgry,
     Map<String, List<ComCode>>? comCodes,
+    List<Map<String, dynamic>>? deliComList,
   }) {
     return AppState(
       basketCount: basketCount ?? this.basketCount,
@@ -30,6 +35,7 @@ class AppState {
       navIndex: navIndex ?? this.navIndex,
       ctgry: ctgry ?? this.ctgry,
       comCodes: comCodes ?? this.comCodes,
+      deliComList: deliComList ?? this.deliComList,
     );
   }
 }

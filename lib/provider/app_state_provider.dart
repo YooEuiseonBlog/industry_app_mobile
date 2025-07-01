@@ -148,4 +148,14 @@ class AppStateProvider extends GenericProvider<AppState> {
       state = state.copyWith(comCodes: newMap);
     }
   }
+
+  /// 배송업체(raw Map) 리스트 설정
+  void setDeliComList(List<Map<String, dynamic>> list) {
+    state = state.copyWith(deliComList: list);
+  }
+
+  /// 배송업체 리스트 초기화
+  void clearDeliComList() {
+    state = state.copyWith(deliComList: const []);
+  }
 }

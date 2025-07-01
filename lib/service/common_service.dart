@@ -352,4 +352,60 @@ class CommonService {
       }
     }
   }
+
+  /// GET /mobile/comm/deliCom
+  /// 배송 업체 리스트 조회
+  Future<List<Map<String, dynamic>>> _getDeliComList() async {
+    try {
+      final response = await _client.dio.get<List<dynamic>>(
+        '/mobile/comm/deliCom',
+      );
+      return response.data!
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+    } on DioException catch (e) {
+      debugPrint('getDeliComList Dio error: ${e.message}');
+      rethrow;
+    } catch (e) {
+      debugPrint('getDeliComList unexpected error: $e');
+      rethrow;
+    }
+  }
+
+  /// 서버에서 배송 업체 리스트를 가져와 Provider에 저장
+  Future<void> updateDeliComList(
+    BuildContext context, {
+    bool showErrorMsg = true,
+  }) async {
+    try {
+      final list = await _getDeliComList();
+      if (context.mounted) {
+        context.read<AppStateProvider>().setDeliComList(list);
+      }
+    } on DioException catch (e) {
+      debugPrint('[CommonService.updateDeliComList] Dio error: ${e.message}');
+      if (showErrorMsg && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('배송 업체 리스트 로드 중 오류가 발생했습니다.'),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      } else {
+        rethrow;
+      }
+    } catch (e) {
+      debugPrint('[CommonService.updateDeliComList] unexpected error: $e');
+      if (showErrorMsg && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('배송 업체 리스트 로드 중 오류가 발생했습니다.'),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    }
+  }
 }
