@@ -380,7 +380,10 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
         textAlignVertical: TextAlignVertical.center,
         decoration: const InputDecoration(
           border: InputBorder.none,
-          suffixIcon: Icon(Icons.calendar_today),
+          suffixIcon: Icon(
+            Icons.calendar_today,
+            color: Colors.green,
+          ),
         ),
         readOnly: true,
         onTap: _pickDate,
@@ -461,6 +464,10 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
 
           // 2) 버튼
           IconButton(
+            style: IconButton.styleFrom(
+              iconSize: 30,
+              foregroundColor: Colors.green,
+            ),
             icon: const Icon(Icons.add),
             onPressed: _showManagerModal,
           ),
@@ -525,7 +532,11 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
         decoration: InputDecoration(
           hintText: hintText,
           border: InputBorder.none,
-          suffixIcon: const Icon(Icons.pin_drop),
+          suffixIcon: const Icon(
+            Icons.pin_drop,
+            color: Colors.green,
+            size: 28,
+          ),
           contentPadding: EdgeInsets.zero,
           isDense: true,
         ),
