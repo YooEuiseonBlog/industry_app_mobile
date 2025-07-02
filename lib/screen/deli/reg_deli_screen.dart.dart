@@ -5,8 +5,10 @@ import 'package:industry_app_mobile/helper/help_methods.dart';
 import 'package:industry_app_mobile/model/app_state.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
 import 'package:industry_app_mobile/provider/user_provider.dart';
+import 'package:industry_app_mobile/service/common_service.dart';
 import 'package:industry_app_mobile/service/deli_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
+import 'package:industry_app_mobile/widget/input/custom_text_field.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -23,7 +25,6 @@ class RegDeliScreen extends StatefulWidget {
 class _RegDeliScreenState extends State<RegDeliScreen> {
   // 선택된 key 값을 저장할 변수
   String? _selectedDeliComKey;
-  String? _selectedDeliComDivKey;
   String? _selectedPartnerKey;
   DateTime? _selectedDeliDate;
 
@@ -35,28 +36,23 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
 
   // 실제 Dropdown 에 뿌릴 ComCode 리스트
   late List<Map<String, dynamic>> _deliComList;
-  late List<ComCode> _deliComDivList;
   late TextEditingController _deliDateController;
   final TextEditingController _mngrNmController = TextEditingController();
   final TextEditingController _mngrPhoneController = TextEditingController();
   final TextEditingController _carNoController = TextEditingController();
   final TextEditingController _deliFeeController = TextEditingController();
-  final TextEditingController _invcNoFeeController = TextEditingController();
+  final TextEditingController _invcNoController = TextEditingController();
   final TextEditingController _sAddrController = TextEditingController();
   final TextEditingController _sAddrDtlController = TextEditingController();
 
   final TextEditingController _eAddrController = TextEditingController();
   final TextEditingController _eAddrDtlController = TextEditingController();
 
-  /// 배송 담당자, 전화번호, 업체명 입력용 컨트롤러
-  final TextEditingController _modalMngrController = TextEditingController();
-  final TextEditingController _modalPhoneController = TextEditingController();
-  final TextEditingController _modalVendorController = TextEditingController();
-
   final FocusNode _sAddrDtlFocusNode = FocusNode();
   final FocusNode _eAddrDtlFocusNode = FocusNode();
 
   final DeliService _deliService = DeliService();
+  final CommonService _commonService = CommonService();
 
   List<Map<String, dynamic>> _partnerList = [];
 
@@ -66,7 +62,6 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
   void initState() {
     super.initState();
     _initDate();
-    _initDeliComDivList();
     _initDeliComList();
     _initUserAddress();
     _initOutWhPartnerList();
@@ -76,9 +71,6 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
   void dispose() {
     _eAddrController.dispose();
     _eAddrDtlController.dispose();
-    _modalMngrController.dispose();
-    _modalPhoneController.dispose();
-    _modalVendorController.dispose();
     _eAddrDtlFocusNode.dispose();
     _sAddrDtlFocusNode.dispose();
     _deliDateController.dispose();
@@ -86,7 +78,7 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
     _mngrPhoneController.dispose();
     _carNoController.dispose();
     _deliFeeController.dispose();
-    _invcNoFeeController.dispose();
+    _invcNoController.dispose();
     _sAddrController.dispose();
     _sAddrDtlController.dispose();
     super.dispose();
@@ -98,17 +90,6 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
     _deliDateController = TextEditingController(
       text: DateFormat('yyyy-MM-dd').format(now),
     );
-  }
-
-  void _initDeliComDivList() {
-    // 배송업체 구분 리스트 (division)
-    final respDeliComDivList =
-        context.read<AppStateProvider>().state.comCodes['deliComDiv'] ?? [];
-    _deliComDivList = [
-      const ComCode(key: '-1', name: '선택'),
-      ...respDeliComDivList,
-    ];
-    _selectedDeliComDivKey = _deliComDivList.first.key;
   }
 
   void _initDeliComList() {
@@ -145,170 +126,36 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
     });
   }
 
-  void _showManagerModal() {
-    setState(() {
-      _selectedDeliComDivKey = '-1';
-    });
-
-    showModalBottomSheet(
+  void _showManagerModal() async {
+    final rst = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (_) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // ─── 헤더 ───────────────────────────────────
-          Container(
-            height: 50,
-            decoration: const BoxDecoration(
-              color: Colors.green, // 이미지의 그린 컬러
-              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    '배송 담당자 정보 입력',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                // 닫기 버튼
-                IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-          ),
-
-          // ─── 본문 ───────────────────────────────────
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
-              left: 16,
-              right: 16,
-              top: 16,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      '업체명',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(
-                      width: 300,
-                      child: _buildTextField(
-                        hintText: '업체명',
-                        controller: _modalVendorController,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      '유형',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(
-                      width: 300,
-                      child: _buildDropdownWithDeliComDiv(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-
-                // 담당자명
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      '담당자',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(
-                      width: 300,
-                      child: _buildTextField(
-                        hintText: '담당자',
-                        controller: _modalMngrController,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      '전화번호',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(
-                      width: 300,
-                      child: _buildTextField(
-                        hintText: '전화번호',
-                        controller: _modalPhoneController,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 50),
-
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 50,
-                  ),
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      backgroundColor: Colors.green,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _mngrNmController.text = _modalMngrController.text;
-                        _mngrPhoneController.text = _modalPhoneController.text;
-                        // 업체명도 원한다면 반영
-                      });
-                      Navigator.pop(context);
-                    },
-                    child: const Text('저장'),
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-            ),
-          ),
-        ],
-      ),
+      builder: (_) => const DeliComModal(),
     );
+
+    if (rst != null) {
+      if (mounted) {
+        await _commonService.updateDeliComList(context);
+
+        setState(() {
+          final recallDeliComList =
+              context.read<AppStateProvider>().state.deliComList;
+          _deliComList = [
+            {'deliComId': '-1', 'deliComNm': '선택'},
+            ...recallDeliComList,
+            {'deliComId': '99', 'deliComNm': '직접입력'},
+          ];
+          final selectedDeliCom =
+              _deliComList.where((d) => d['deliComNm'] == rst).first;
+          _selectedDeliComKey = selectedDeliCom['deliComId'];
+          _mngrNmController.text = selectedDeliCom['ownerNm'];
+          _mngrPhoneController.text = selectedDeliCom['phone'];
+        });
+      }
+    }
   }
 
   Future<void> _pickDate() async {
@@ -344,30 +191,33 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildTextField(controller: _invcNoFeeController, hintText: '송장번호'),
+            CustomTextField(controller: _invcNoController, hintText: '송장번호'),
             const SizedBox(height: 30),
             _buildDropdownWithButton(),
             const SizedBox(height: 10),
-            _buildTextField(
+            CustomTextField(
               controller: _mngrNmController,
               hintText: '배송 담당자',
               enabled: _enabled,
             ),
             const SizedBox(height: 10),
-            _buildTextField(
-              controller: _mngrPhoneController,
-              hintText: '담당자 전화번호',
-              enabled: _enabled,
-            ),
+            CustomTextField(
+                controller: _mngrPhoneController,
+                hintText: '담당자 전화번호',
+                enabled: _enabled,
+                inputFormatters: [
+                  PhoneNumberFormatter(),
+                ],
+                keyboardType: TextInputType.number),
             const SizedBox(height: 30),
             _buildDatePicker(),
             const SizedBox(height: 10),
-            _buildTextField(
+            CustomTextField(
               controller: _carNoController,
               hintText: '차량번호',
             ),
             const SizedBox(height: 10),
-            _buildTextField(
+            CustomTextField(
               controller: _deliFeeController,
               hintText: '배송비',
               inputFormatters: [
@@ -399,7 +249,7 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
               },
             ),
             const SizedBox(height: 10),
-            _buildTextField(
+            CustomTextField(
               focusNode: _sAddrDtlFocusNode,
               controller: _sAddrDtlController,
               hintText: '출발지 상세 주소',
@@ -429,7 +279,7 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
               },
             ),
             const SizedBox(height: 10),
-            _buildTextField(
+            CustomTextField(
               focusNode: _eAddrDtlFocusNode,
               controller: _eAddrDtlController,
               hintText: '도착지 상세 주소',
@@ -469,42 +319,6 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
     );
   }
 
-  Container _buildTextField(
-      {required TextEditingController controller,
-      FocusNode? focusNode,
-      String? hintText,
-      bool? enabled,
-      List<TextInputFormatter>? inputFormatters,
-      TextInputType? keyboardType}) {
-    return Container(
-      alignment: Alignment.center,
-      height: 48,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: Colors.grey,
-        ),
-      ),
-      child: TextField(
-        focusNode: focusNode,
-        inputFormatters: inputFormatters,
-        keyboardType: keyboardType,
-        enabled: enabled,
-        controller: controller,
-        textAlignVertical: TextAlignVertical.center,
-        decoration: InputDecoration(
-          hintText: hintText,
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.zero,
-          isDense: true,
-        ),
-      ),
-    );
-  }
-
   /// 드롭다운 + 버튼 위젯
   Widget _buildDropdownWithButton() {
     return Container(
@@ -535,6 +349,10 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
               onChanged: (newKey) {
                 setState(() {
                   _selectedDeliComKey = newKey;
+                  final selectedDeliCom =
+                      _deliComList.where((d) => d['deliComId'] == newKey).first;
+                  _mngrNmController.text = selectedDeliCom['ownerNm'] ?? '';
+                  _mngrPhoneController.text = selectedDeliCom['phone'] ?? '';
                 });
               },
             ),
@@ -550,40 +368,6 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
             onPressed: _showManagerModal,
           ),
         ],
-      ),
-    );
-  }
-
-  /// 드롭다운 + 버튼 위젯
-  Widget _buildDropdownWithDeliComDiv() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey),
-      ),
-      child: DropdownButtonFormField<String>(
-        decoration: const InputDecoration(
-          border: InputBorder.none,
-          isDense: true,
-          contentPadding: EdgeInsets.symmetric(vertical: 12),
-        ),
-        dropdownColor: Colors.white,
-        value: _selectedDeliComDivKey,
-        isExpanded: true,
-        items: _deliComDivList.map((com) {
-          return DropdownMenuItem<String>(
-            value: com.key,
-            child: Text(
-              com.name,
-            ),
-          );
-        }).toList(),
-        onChanged: (newKey) {
-          setState(() {
-            _selectedDeliComDivKey = newKey;
-          });
-        },
       ),
     );
   }
@@ -619,8 +403,17 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
               .first;
           setState(() {
             _selectedPartnerKey = newKey;
-            _eAddrController.text =
-                '[${selectedPartner['zipCd']}] ${selectedPartner['addr']}';
+            String zipCdStr = selectedPartner['zipCd'] == null ||
+                    selectedPartner['zipCd'] != null &&
+                        (selectedPartner['zipCd'] as String).isEmpty
+                ? ''
+                : '[${selectedPartner['zipCd']}] ';
+            String addrStr = selectedPartner['addr'] == null ||
+                    selectedPartner['addr'] != null &&
+                        (selectedPartner['addr'] as String).isEmpty
+                ? ''
+                : selectedPartner['addr'];
+            _eAddrController.text = '$zipCdStr$addrStr';
             _eAddrDtlController.text =
                 selectedPartner['addrDtl'] as String? ?? '';
           });
@@ -661,6 +454,281 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
         ),
         readOnly: true,
         onTap: onTap,
+      ),
+    );
+  }
+}
+
+class DeliComModal extends StatefulWidget {
+  const DeliComModal({
+    super.key,
+  });
+
+  @override
+  State<DeliComModal> createState() => _DeliComModalState();
+}
+
+class _DeliComModalState extends State<DeliComModal> {
+  final _deliComNmCtrl = TextEditingController();
+  final _mngrNmCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  String? _selectedDiv;
+  String? _errorMsg;
+  bool _isSaving = false;
+  final DeliService _deliService = DeliService();
+
+  List<ComCode> _deliComDivList = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _initDeliComDivList();
+  }
+
+  @override
+  void dispose() {
+    _mngrNmCtrl.dispose();
+    _deliComNmCtrl.dispose();
+    _phoneCtrl.dispose();
+    super.dispose();
+  }
+
+  void _initDeliComDivList() {
+    // 배송업체 구분 리스트 (division)
+    final respDeliComDivList =
+        context.read<AppStateProvider>().state.comCodes['deliComDiv'] ?? [];
+    _deliComDivList = [
+      const ComCode(key: '-1', name: '선택'),
+      ...respDeliComDivList,
+    ];
+
+    _selectedDiv = _deliComDivList.first.key;
+  }
+
+  Future<void> _trySave() async {
+    if (_isSaving) return;
+
+    // 입력 검증
+    if (_deliComNmCtrl.text.isEmpty) {
+      setState(() => _errorMsg = '업체명을 입력해주세요.');
+      return;
+    }
+    if (_selectedDiv == null || _selectedDiv == '-1') {
+      setState(() => _errorMsg = '유형을 선택해주세요.');
+      return;
+    }
+    if (_mngrNmCtrl.text.isEmpty) {
+      setState(() => _errorMsg = '담당자명을 입력해주세요.');
+      return;
+    }
+    if (_phoneCtrl.text.isEmpty) {
+      setState(() => _errorMsg = '전화번호를 입력해주세요.');
+      return;
+    }
+
+    setState(() {
+      _errorMsg = null;
+      _isSaving = true;
+    });
+
+    try {
+      await _deliService.saveDeliCom(
+        deliComNm: _deliComNmCtrl.text.trim(),
+        deliComDiv: _selectedDiv!,
+        ownerNm: _mngrNmCtrl.text.trim(),
+        phone: _phoneCtrl.text.trim(),
+      );
+
+      if (mounted) {
+        Navigator.of(context).pop<String>(_deliComNmCtrl.text.trim());
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('배송업체를 추가하였습니다.')));
+      }
+    } catch (e) {
+      if (mounted) {
+        Navigator.of(context).pop<String>();
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('배송업체를 추가 작업 중 에러 발생하였습니다.')));
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Widget _buildModalDropdown() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey),
+      ),
+      child: DropdownButtonFormField<String>(
+        decoration: const InputDecoration(
+          border: InputBorder.none,
+          isDense: true,
+          contentPadding: EdgeInsets.symmetric(vertical: 12),
+        ),
+        dropdownColor: Colors.white,
+        value: _selectedDiv,
+        isExpanded: true,
+        items: _deliComDivList.map((com) {
+          return DropdownMenuItem<String>(
+            value: com.key,
+            child: Text(
+              com.name,
+            ),
+          );
+        }).toList(),
+        onChanged: (newKey) {
+          setState(() {
+            _selectedDiv = newKey;
+          });
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // 헤더
+          Container(
+            height: 50,
+            decoration: const BoxDecoration(
+              color: Colors.green,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: const Text(
+              '배송 담당자 정보 입력',
+              style:
+                  TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+          ),
+
+          Padding(
+            padding: EdgeInsets.only(
+              left: 16,
+              right: 16,
+              top: 16,
+              bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+            ),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      '업체명',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(
+                      width: 300,
+                      child: CustomTextField(
+                        hintText: '배송업체명',
+                        controller: _deliComNmCtrl,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      '유형',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(
+                      width: 300,
+                      child: _buildModalDropdown(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      '담당자명',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(
+                      width: 300,
+                      child: CustomTextField(
+                        hintText: '담당자명',
+                        controller: _mngrNmCtrl,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      '연락처',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(
+                      width: 300,
+                      child: CustomTextField(
+                        hintText: '연락처',
+                        controller: _phoneCtrl,
+                        inputFormatters: [
+                          PhoneNumberFormatter(),
+                        ],
+                        keyboardType: TextInputType.number,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (_errorMsg != null)
+                  Text(_errorMsg!, style: const TextStyle(color: Colors.red)),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 30,
+                  ),
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _isSaving ? null : _trySave,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                    ),
+                    child: _isSaving
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Text('저장'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

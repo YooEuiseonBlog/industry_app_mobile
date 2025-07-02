@@ -40,4 +40,31 @@ class DeliService {
       return [];
     }
   }
+
+  /// 신규 배송업체 등록 (결과를 반환하지 않고 예외만 던집니다)
+  Future<void> saveDeliCom({
+    required String deliComNm,
+    required String deliComDiv,
+    required String ownerNm,
+    required String phone,
+  }) async {
+    final payload = {
+      'deliComNm': deliComNm,
+      'deliComDiv': deliComDiv,
+      'ownerNm': ownerNm,
+      'phone': phone,
+    };
+    try {
+      await _client.dio.post(
+        '/mobile/idst/deli/deliCom',
+        data: payload,
+      );
+    } on DioException catch (e) {
+      debugPrint(
+          'insertDeliCom failed: ${e.response?.statusCode} ${e.message}');
+      // 필요하다면 사용자에게 보여줄 커스텀 예외로 변환하거나
+      // 그냥 로그만 남기고 무시할 수도 있습니다.
+      rethrow;
+    }
+  }
 }
