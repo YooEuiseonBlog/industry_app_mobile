@@ -94,11 +94,11 @@ class _OrderListScreenState extends State<OrderListScreen> {
                       bottom: 12,
                     ),
                     child: PoCard(
-                      partnerNm: poMap['partnerNm'],
-                      statNm1: poMap['statNm'],
-                      no: poMap['poNo'],
-                      date1: poMap['poDate'],
-                      date2: poMap['deliRqstDate'],
+                      partnerNm: poMap['partnerNm'] ?? '-',
+                      statNm1: poMap['statNm'] ?? '-',
+                      no: poMap['poNo'] ?? '',
+                      date1: poMap['poDate'] ?? '-',
+                      date2: poMap['deliRqstDate'] ?? '-',
                       amount: poMap['amnt'] ?? 0.0,
                       statColor: _getColor(poMap['stat']),
                       onTap: () async {

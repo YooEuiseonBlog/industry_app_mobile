@@ -67,4 +67,26 @@ class DeliService {
       rethrow;
     }
   }
+
+  Future<List<Map<String, dynamic>>> selectOutWhList({
+    required String partnerCd,
+  }) async {
+    try {
+      final queryParameters = <String, dynamic>{};
+      queryParameters['partnerCd'] = partnerCd;
+
+      final resp = await _client.dio.get<List<dynamic>>(
+        '/mobile/idst/deli/outWh',
+        queryParameters: queryParameters,
+      );
+
+      return resp.data!.cast<Map<String, dynamic>>();
+    } on DioException catch (e) {
+      debugPrint('dio error: $e');
+      return [];
+    } on Exception catch (e) {
+      debugPrint('etc error: $e');
+      return [];
+    }
+  }
 }

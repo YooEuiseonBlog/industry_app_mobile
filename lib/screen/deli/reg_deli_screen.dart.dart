@@ -5,6 +5,7 @@ import 'package:industry_app_mobile/helper/help_methods.dart';
 import 'package:industry_app_mobile/model/app_state.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
 import 'package:industry_app_mobile/provider/user_provider.dart';
+import 'package:industry_app_mobile/screen/deli/reg_deli_dtl_screen.dart';
 import 'package:industry_app_mobile/service/common_service.dart';
 import 'package:industry_app_mobile/service/deli_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
@@ -173,6 +174,130 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
     }
   }
 
+  void _submitNextRegDeliData() {
+    // 1) 송장번호
+    if (_invcNoController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('송장번호를 입력해주세요.')),
+      );
+      return;
+    }
+
+    // 2) 배송업체
+    if (_selectedDeliComKey == null || _selectedDeliComKey == '-1') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('배송업체를 선택하거나 추가해주세요.')),
+      );
+      return;
+    }
+
+    // 3) 배송 담당자
+    if (_mngrNmController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('배송 담당자를 입력해주세요.')),
+      );
+      return;
+    }
+
+    // 4) 담당자 전화번호
+    if (_mngrPhoneController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('담당자 전화번호를 입력해주세요.')),
+      );
+      return;
+    }
+
+    // 5) 배송요청일
+    if (_deliDateController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('배송요청일을 선택해주세요.')),
+      );
+      return;
+    }
+
+    // 6) 차량번호
+    if (_carNoController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('차량번호를 입력해주세요.')),
+      );
+      return;
+    }
+
+    // 7) 배송비
+    if (_deliFeeController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('배송비를 입력해주세요.')),
+      );
+      return;
+    }
+
+    // 8) 출발지 주소
+    if (_sAddrController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('출발지 주소를 선택해주세요.')),
+      );
+      return;
+    }
+    if (_sAddrDtlController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('출발지 상세 주소를 입력해주세요.')),
+      );
+      return;
+    }
+
+    if (_selectedPartnerKey == null || _selectedPartnerKey == '-1') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('판매처를 선택해주세요.')),
+      );
+      return;
+    }
+
+    // 9) 도착지 주소
+    if (_eAddrController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('도착지 주소를 선택해주세요.')),
+      );
+      return;
+    }
+    if (_eAddrDtlController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('도착지 상세 주소를 입력해주세요.')),
+      );
+      return;
+    }
+
+    final deliHMap = <String, dynamic>{};
+
+    deliHMap['invcNo'] = _invcNoController.text.trim();
+    deliHMap['deliComId'] = _selectedDeliComKey;
+    deliHMap['deliComNm'] = _deliComList
+            .where((d) => d['deliComId'] == _selectedDeliComKey)
+            .first['deliComNm'] ??
+        '';
+    deliHMap['mngrNm'] = _mngrNmController.text.trim();
+    deliHMap['mngrPhone'] = _mngrPhoneController.text.trim();
+    deliHMap['deliDate'] = DateFormat('yyyy-MM-dd').format(_selectedDeliDate!);
+    deliHMap['carNo'] = _carNoController.text.trim();
+    deliHMap['deliFee'] =
+        double.tryParse(_deliFeeController.text.trim().replaceAll(',', ''));
+    deliHMap['startZipCd'] = _sZipCd?.trim();
+    deliHMap['startAddr'] = _sAddr?.trim();
+    deliHMap['startAddrDtl'] = _sAddrDtlController.text.trim();
+    deliHMap['partnerCd'] = _selectedPartnerKey;
+    deliHMap['endZipCd'] = _eZipCd?.trim();
+    deliHMap['endAddr'] = _eAddr?.trim();
+    deliHMap['endAddrDtl'] = _eAddrDtlController.text.trim();
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RegDeliDtlScreen(
+          deliHMap: deliHMap,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -283,6 +408,19 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
               focusNode: _eAddrDtlFocusNode,
               controller: _eAddrDtlController,
               hintText: '도착지 상세 주소',
+            ),
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 30),
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: _submitNextRegDeliData,
+                child: const Text('출고 품목 선택'),
+              ),
             ),
           ],
         ),
