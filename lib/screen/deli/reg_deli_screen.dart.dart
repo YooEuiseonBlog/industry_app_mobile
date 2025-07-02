@@ -5,6 +5,7 @@ import 'package:industry_app_mobile/helper/help_methods.dart';
 import 'package:industry_app_mobile/model/app_state.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
 import 'package:industry_app_mobile/provider/user_provider.dart';
+import 'package:industry_app_mobile/service/deli_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 import 'package:intl/intl.dart';
@@ -23,10 +24,14 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
   // 선택된 key 값을 저장할 변수
   String? _selectedDeliComKey;
   String? _selectedDeliComDivKey;
+  String? _selectedPartnerKey;
   DateTime? _selectedDeliDate;
 
-  String? _selectedZipCd;
-  String? _selectedAddr;
+  String? _sZipCd;
+  String? _sAddr;
+
+  String? _eZipCd;
+  String? _eAddr;
 
   // 실제 Dropdown 에 뿌릴 ComCode 리스트
   late List<Map<String, dynamic>> _deliComList;
@@ -40,60 +45,42 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
   final TextEditingController _sAddrController = TextEditingController();
   final TextEditingController _sAddrDtlController = TextEditingController();
 
+  final TextEditingController _eAddrController = TextEditingController();
+  final TextEditingController _eAddrDtlController = TextEditingController();
+
   /// 배송 담당자, 전화번호, 업체명 입력용 컨트롤러
   final TextEditingController _modalMngrController = TextEditingController();
   final TextEditingController _modalPhoneController = TextEditingController();
   final TextEditingController _modalVendorController = TextEditingController();
 
-  final FocusNode _addrDtlFocusNode = FocusNode();
+  final FocusNode _sAddrDtlFocusNode = FocusNode();
+  final FocusNode _eAddrDtlFocusNode = FocusNode();
+
+  final DeliService _deliService = DeliService();
+
+  List<Map<String, dynamic>> _partnerList = [];
 
   bool get _enabled => _selectedDeliComKey == '99';
 
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _deliDateController = TextEditingController(
-      text: DateFormat('yyyy-MM-dd').format(
-        now,
-      ),
-    );
-    _selectedDeliDate = now;
-
-    final providerDeliComDivList =
-        context.read<AppStateProvider>().state.comCodes['deliComDiv'] ?? [];
-
-    _deliComDivList = [
-      const ComCode(
-        key: '-1',
-        name: '선택',
-      ),
-      ...providerDeliComDivList,
-    ];
-
-    final providerList = context.read<AppStateProvider>().state.deliComList;
-
-    _deliComList = [
-      {'deliComId': '-1', 'deliComNm': '선택'},
-      ...providerList,
-      {'deliComId': '99', 'deliComNm': '직접입력'}
-    ];
-
-    _selectedDeliComKey = _deliComList.first['deliComId'];
-    _selectedDeliComDivKey = _deliComDivList.first.key;
-
-    _selectedZipCd = context.read<UserProvider>().state.zipCd;
-    _selectedAddr = context.read<UserProvider>().state.addr;
-    _sAddrController.text = '[$_selectedZipCd] $_selectedAddr';
-    _sAddrDtlController.text = context.read<UserProvider>().state.addrDtl;
+    _initDate();
+    _initDeliComDivList();
+    _initDeliComList();
+    _initUserAddress();
+    _initOutWhPartnerList();
   }
 
   @override
   void dispose() {
+    _eAddrController.dispose();
+    _eAddrDtlController.dispose();
     _modalMngrController.dispose();
     _modalPhoneController.dispose();
     _modalVendorController.dispose();
-    _addrDtlFocusNode.dispose();
+    _eAddrDtlFocusNode.dispose();
+    _sAddrDtlFocusNode.dispose();
     _deliDateController.dispose();
     _mngrNmController.dispose();
     _mngrPhoneController.dispose();
@@ -103,6 +90,59 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
     _sAddrController.dispose();
     _sAddrDtlController.dispose();
     super.dispose();
+  }
+
+  void _initDate() {
+    final now = DateTime.now();
+    _selectedDeliDate = now;
+    _deliDateController = TextEditingController(
+      text: DateFormat('yyyy-MM-dd').format(now),
+    );
+  }
+
+  void _initDeliComDivList() {
+    // 배송업체 구분 리스트 (division)
+    final respDeliComDivList =
+        context.read<AppStateProvider>().state.comCodes['deliComDiv'] ?? [];
+    _deliComDivList = [
+      const ComCode(key: '-1', name: '선택'),
+      ...respDeliComDivList,
+    ];
+    _selectedDeliComDivKey = _deliComDivList.first.key;
+  }
+
+  void _initDeliComList() {
+    // 배송업체 리스트 (직접입력 옵션 포함)
+    final providerList = context.read<AppStateProvider>().state.deliComList;
+    _deliComList = [
+      {'deliComId': '-1', 'deliComNm': '선택'},
+      ...providerList,
+      {'deliComId': '99', 'deliComNm': '직접입력'},
+    ];
+    _selectedDeliComKey = _deliComList.first['deliComId'] as String;
+  }
+
+  void _initUserAddress() {
+    // 로그인한 사용자 기본 주소
+    final userState = context.read<UserProvider>().state;
+    _sZipCd = userState.zipCd;
+    _sAddr = userState.addr;
+    _sAddrController.text = '[$_sZipCd] $_sAddr';
+    _sAddrDtlController.text = userState.addrDtl;
+  }
+
+  Future<void> _initOutWhPartnerList() async {
+    final respPartnerList = await _deliService.selectOutWhPartnerList();
+    setState(() {
+      _partnerList = [
+        {
+          'partnerCd': '-1',
+          'partnerNm': '선택',
+        },
+        ...respPartnerList,
+      ];
+      _selectedPartnerKey = _partnerList.first['partnerCd'];
+    });
   }
 
   void _showManagerModal() {
@@ -337,24 +377,62 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: 30),
+            const Text(
+              '출발',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
             _buildAddrPicker(
               controller: _sAddrController,
               hintText: '출발지 주소',
               onTap: () async {
                 final juso = await showAddressSearch(context: context);
                 if (juso != null) {
-                  _selectedZipCd = juso.zipNo;
-                  _selectedAddr = juso.roadAddr;
-                  _sAddrController.text = '[$_selectedZipCd] $_selectedAddr';
-                  _addrDtlFocusNode.requestFocus();
+                  _sZipCd = juso.zipNo;
+                  _sAddr = juso.roadAddr;
+                  _sAddrController.text = '[$_sZipCd] $_sAddr';
+                  _sAddrDtlFocusNode.requestFocus();
                 }
               },
             ),
             const SizedBox(height: 10),
             _buildTextField(
-              focusNode: _addrDtlFocusNode,
+              focusNode: _sAddrDtlFocusNode,
               controller: _sAddrDtlController,
               hintText: '출발지 상세 주소',
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              '도착',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            _buildDropdownWithPartner(),
+            const SizedBox(height: 10),
+            _buildAddrPicker(
+              controller: _eAddrController,
+              hintText: '도착지 주소',
+              onTap: () async {
+                final juso = await showAddressSearch(context: context);
+                if (juso != null) {
+                  _eZipCd = juso.zipNo;
+                  _eAddr = juso.roadAddr;
+                  _eAddrController.text = '[$_eZipCd] $_eAddr';
+                  _eAddrDtlFocusNode.requestFocus();
+                }
+              },
+            ),
+            const SizedBox(height: 10),
+            _buildTextField(
+              focusNode: _eAddrDtlFocusNode,
+              controller: _eAddrDtlController,
+              hintText: '도착지 상세 주소',
             ),
           ],
         ),
@@ -504,6 +582,47 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
         onChanged: (newKey) {
           setState(() {
             _selectedDeliComDivKey = newKey;
+          });
+        },
+      ),
+    );
+  }
+
+  /// 드롭다운 + 버튼 위젯
+  Widget _buildDropdownWithPartner() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey),
+      ),
+      child: DropdownButtonFormField<String>(
+        decoration: const InputDecoration(
+          border: InputBorder.none,
+          isDense: true,
+          contentPadding: EdgeInsets.symmetric(vertical: 12),
+        ),
+        dropdownColor: Colors.white,
+        value: _selectedPartnerKey,
+        isExpanded: true,
+        items: _partnerList.map((partner) {
+          return DropdownMenuItem<String>(
+            value: partner['partnerCd'],
+            child: Text(
+              partner['partnerNm'],
+            ),
+          );
+        }).toList(),
+        onChanged: (newKey) {
+          final selectedPartner = _partnerList
+              .where((p) => (p['partnerCd'] as String?) == newKey)
+              .first;
+          setState(() {
+            _selectedPartnerKey = newKey;
+            _eAddrController.text =
+                '[${selectedPartner['zipCd']}] ${selectedPartner['addr']}';
+            _eAddrDtlController.text =
+                selectedPartner['addrDtl'] as String? ?? '';
           });
         },
       ),
