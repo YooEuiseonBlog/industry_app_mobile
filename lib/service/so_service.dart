@@ -103,7 +103,7 @@ class SoService {
 
     try {
       await _client.dio.post<void>(
-        '/mobile/idst/so/out/$soNo',
+        '/mobile/idst/so/out',
         data: payload,
       );
     } on DioException catch (e) {
