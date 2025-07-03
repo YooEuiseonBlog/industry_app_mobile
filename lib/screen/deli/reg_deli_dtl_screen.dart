@@ -42,6 +42,8 @@ class _RegDeliDtlScreenState extends State<RegDeliDtlScreen> {
     });
   }
 
+  Future<void> _submitRegDeli() async {}
+
   void _clearSelection() {
     for (var item in _outWhList) {
       item['selected'] = false;
@@ -166,7 +168,7 @@ class _RegDeliDtlScreenState extends State<RegDeliDtlScreen> {
                       ),
                     ),
                     child: const Text(
-                      '저장',
+                      '배송 등록',
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.white,
