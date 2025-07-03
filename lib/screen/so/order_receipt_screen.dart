@@ -93,24 +93,37 @@ class _OrderReceiptScreenState extends State<OrderReceiptScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 5),
                 itemCount: _soList.length,
                 itemBuilder: (context, index) {
-                  final so = _soList[index];
+                  final soMap = _soList[index];
+                  final items = (soMap['items'] as List<dynamic>)
+                      .cast<Map<String, dynamic>>();
+
+                  final soAmnt = items.fold(
+                    0.0,
+                    (acc, curr) {
+                      final amnt = curr['amnt'] != null
+                          ? curr['amnt'] as double
+                          : (curr['price'] as double) *
+                              (curr['soQty'] as double);
+                      return acc += amnt;
+                    },
+                  );
                   return Padding(
                     padding: const EdgeInsets.only(
                       bottom: 12,
                     ),
                     child: SoCard(
-                      partnerNm: so['partnerNm'],
-                      statNm1: so['statNm'],
-                      no: so['soNo'],
-                      date1: so['soDate'],
-                      date2: so['deliRqstDate'],
-                      amount: so['totAmnt'] ?? 0.0,
-                      statColor: _getColor(so['stat']),
+                      partnerNm: soMap['partnerNm'],
+                      statNm1: soMap['statNm'],
+                      no: soMap['soNo'],
+                      date1: soMap['soDate'],
+                      date2: soMap['deliRqstDate'],
+                      amount: soAmnt,
+                      statColor: _getColor(soMap['stat']),
                       onTap: () async {
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => OrderReceiptDtlScreen(soInfo: so),
+                            builder: (_) => OrderReceiptDtlScreen(soMap: soMap),
                           ),
                         );
                         await _loadSoList();

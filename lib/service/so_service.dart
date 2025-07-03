@@ -20,19 +20,7 @@ class SoService {
       queryParameters: params.isEmpty ? null : params,
     );
 
-    // 최상위 List → List<Map<String, dynamic>> 로 캐스팅
-    final rawList = (res.data ?? <dynamic>[]).cast<Map<String, dynamic>>();
-
-    // 내부 컬렉션도 한 줄로 cast 가능
-    for (var so in rawList) {
-      so['details'] =
-          ((so['details'] as List?) ?? []).cast<Map<String, dynamic>>();
-      for (var d in so['details'] as List<Map<String, dynamic>>) {
-        d['deliInfo'] =
-            ((d['deliInfo'] as List?) ?? []).cast<Map<String, dynamic>>();
-      }
-    }
-    return rawList;
+    return (res.data ?? <dynamic>[]).cast<Map<String, dynamic>>();
   }
 
   /// 수주확정(receipt) 처리
