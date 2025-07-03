@@ -54,28 +54,6 @@ class SoService {
   }
 
   /// 출고 요청 처리
-  ///
-  /// [soNo]   : 주문 번호 (String)
-  /// [soSeq]  : 주문 상세 Seq (int)
-  /// [itemId] : 품목 ID (int)
-  /// [stocks] : 출고할 재고 리스트
-  ///            - 각 원소는 Map<String, dynamic> 형태로,
-  ///              {'stckNo': 재고번호(int), 'qty': 출고수량(num)} 를 포함해야 함.
-  ///
-  /// 예시:
-  /// ```dart
-  /// await soService.registerOutWh(
-  ///   soNo: 'SO12345',
-  ///   soSeq: 1,
-  ///   itemId: 9876,
-  ///   stocks: [
-  ///     {'stckNo': 1001, 'qty': 5},
-  ///     {'stckNo': 1002, 'qty': 3},
-  ///   ],
-  /// );
-  /// ```
-  ///
-  /// Throws a [DioException] if HTTP 요청에 실패합니다.
   Future<void> registerOutWh({
     required String soNo,
     required int soSeq,

@@ -1,5 +1,6 @@
 // constants.dart
 // const String BASE_URL = "http://nevon1.co.kr:8081";
+// const String BASE_URL = 'http://aetteullo.com:8081';
 // const String BASE_URL = "http://112.171.39.177:8080";
 const String BASE_URL = "http://10.0.2.2:8080";
 const String API_BASE_URL = "$BASE_URL/api";

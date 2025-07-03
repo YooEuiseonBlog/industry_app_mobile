@@ -88,14 +88,17 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
   }
 
   // OrderReceiptDtlScreen 안에 두는 것으로 가정
-  void _showReleaseRequestModal(Map<String, dynamic> item) async {
+  void _showReleaseRequestModal({
+    required String soNo,
+    required Map<String, dynamic> item,
+  }) async {
     final result = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         // 모달을 제어하는 별도 위젯을 리턴
-        return ReleaseRequestModal(item: item);
+        return ReleaseRequestModal(soNo: soNo, item: item);
       },
     );
     if (result == true) {
@@ -202,8 +205,9 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: _items.length,
                     itemBuilder: (context, index) {
-                      final detail = _items[index];
-                      return _buildItemCard(item: detail);
+                      final soNo = _soMap['soNo'];
+                      final item = _items[index];
+                      return _buildItemCard(soNo: soNo, item: item);
                     },
                     separatorBuilder: (context, index) => const Padding(
                       padding: EdgeInsets.symmetric(vertical: 10),
@@ -249,7 +253,10 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
     );
   }
 
-  Widget _buildItemCard({required Map<String, dynamic> item}) {
+  Widget _buildItemCard({
+    required String soNo,
+    required Map<String, dynamic> item,
+  }) {
     // 1) 널 허용 캐스트 후 기본값 채우기
     final unitNm = item['unitNm'];
     final soQty = (item['soQty'] as num?)?.toInt() ?? 0;
@@ -403,7 +410,10 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
                   textStyle: const TextStyle(fontWeight: FontWeight.bold),
                   elevation: 0,
                 ),
-                onPressed: () => _showReleaseRequestModal(item),
+                onPressed: () => _showReleaseRequestModal(
+                  soNo: soNo,
+                  item: item,
+                ),
                 child: const Text('출고 요청'),
               ),
             ),
@@ -418,9 +428,11 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
 /// 모달 콘텐츠 전용 위젯
 /// ─────────────────────────────────────────────────────────────
 class ReleaseRequestModal extends StatefulWidget {
+  final String soNo;
   final Map<String, dynamic> item;
   const ReleaseRequestModal({
     super.key,
+    required this.soNo,
     required this.item,
   });
 
@@ -440,18 +452,25 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
 
   // 각 행별 수량 컨트롤러
   final List<TextEditingController> qtyControllers = [TextEditingController()];
+  late final String _soNo;
+  late final double _soQty;
+  late final String _itemNm;
 
-  late final double soQty;
-  late final String itemName;
+  @override
+  void initState() {
+    super.initState();
+    _soNo = widget.soNo;
+    _soQty = widget.item['soQty'] as double? ?? 0.0;
+    _itemNm = widget.item['itemNm'] as String? ?? '';
+    _loadStckList();
+  }
 
-  /// Service 호출만 담당하는 위젯 메서드
-  Future<void> _registerOutWh(List<Map<String, dynamic>> stocks) async {
-    await _soService.registerOutWh(
-      soNo: widget.item['soNo'] as String,
-      soSeq: widget.item['soSeq'] as int,
-      itemId: widget.item['itemId'] as int,
-      stocks: stocks,
-    );
+  @override
+  void dispose() {
+    for (var c in qtyControllers) {
+      c.dispose();
+    }
+    super.dispose();
   }
 
   Future<void> _loadStckList() async {
@@ -480,12 +499,12 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
       if (qtyControllers[i].text.isEmpty) return false;
     }
     // (2) 총합 < soQty
-    return _currentTotal < soQty;
+    return _currentTotal < _soQty;
   }
 
   /// 최종 제출 가능 여부 (기존 로직)
   bool get isValid {
-    if (_currentTotal != soQty) return false;
+    if (_currentTotal != _soQty) return false;
     for (var i = 0; i < entries.length; i++) {
       final no = selectedStckNos[i]!;
       final entered = double.tryParse(qtyControllers[i].text) ?? 0;
@@ -497,7 +516,8 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
     return true;
   }
 
-  Future<void> _submitReleaseRequest() async {
+  Future<void> _submitRegOutWh() async {
+    debugPrint('isValid: $isValid');
     if (_isLoading) return;
     _isLoading = true;
 
@@ -511,7 +531,12 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
     }
 
     try {
-      await _registerOutWh(payload);
+      await _soService.registerOutWh(
+        soNo: _soNo,
+        soSeq: widget.item['soSeq'] as int,
+        itemId: widget.item['itemId'] as int,
+        stocks: payload,
+      );
       debugPrint('✅ 서버 응답 성공');
       if (mounted) {
         Navigator.of(context).pop(true);
@@ -529,22 +554,6 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    soQty = widget.item['soQty'] as double? ?? 0.0;
-    itemName = widget.item['itemNm'] as String? ?? '';
-    _loadStckList();
-  }
-
-  @override
-  void dispose() {
-    for (var c in qtyControllers) {
-      c.dispose();
-    }
-    super.dispose();
   }
 
   @override
@@ -595,7 +604,7 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '품목명: $itemName  /  수주량: ${soQty.toInt()}',
+                      '품목명: $_itemNm  /  수주량: ${_soQty.toInt()}',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -696,7 +705,7 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                             onChanged: (val) {
                               final parsed = double.tryParse(val) ?? 0;
                               // 재고량과 수주량 중 작은 값을 한도로 설정
-                              final limit = min(maxStock, soQty);
+                              final limit = min(maxStock, _soQty);
                               if (parsed > limit) {
                                 final capped = limit.toInt().toString();
                                 qtyControllers[idx].text = capped;
@@ -730,7 +739,7 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                   width: double.infinity,
                   height: 48,
                   child: TextButton(
-                    onPressed: isValid ? _submitReleaseRequest : null,
+                    onPressed: isValid ? _submitRegOutWh : null,
                     style: TextButton.styleFrom(
                       backgroundColor: isValid ? flatGreen : Colors.grey[300],
                       shape: RoundedRectangleBorder(

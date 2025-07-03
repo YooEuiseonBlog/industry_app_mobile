@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/formatter/formats.dart';
 import 'package:industry_app_mobile/service/deli_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/card/check_item_v3.dart';
@@ -67,13 +68,7 @@ class _RegDeliDtlScreenState extends State<RegDeliDtlScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  '품목',
-                  style: TextStyle(
-                    fontWeight: FontWeight.normal,
-                    fontSize: 18,
-                  ),
-                ),
+                const Spacer(),
                 InkWell(
                   onTap: _clearSelection,
                   child: const Padding(
@@ -105,14 +100,17 @@ class _RegDeliDtlScreenState extends State<RegDeliDtlScreen> {
                 ),
                 itemBuilder: (context, index) {
                   final item = _outWhList[index];
-                  return CheckItemCardV3(
-                    isSelected: item['isChecked'],
-                    itemName: item['itemNm'],
-                    qty: 1,
+                  return CheckOutItemCard(
+                    isSelected: item['selected'],
+                    itemNm: item['itemNm'],
+                    unitNm: item['unitNm'],
+                    whNm: item['whNm'],
+                    outDate: formatYyyyMMdd(item['outDate'], '-'),
+                    outQty: (item['outQty'] as num?)?.toInt() ?? 0,
                     imageUrl: item['image1'],
                     onSelected: (value) {
                       setState(() {
-                        item['isChecked'] = value;
+                        item['selected'] = value;
                       });
                     },
                   );
@@ -129,7 +127,7 @@ class _RegDeliDtlScreenState extends State<RegDeliDtlScreen> {
 
   Widget _buildBottomSheet() {
     final selectedCount =
-        _outWhList.where((item) => item['isChecked'] as bool).length;
+        _outWhList.where((item) => item['selected'] as bool).length;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),

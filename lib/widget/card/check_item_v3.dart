@@ -3,20 +3,26 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-class CheckItemCardV3 extends StatelessWidget {
-  final String itemName;
-  final int qty;
+class CheckOutItemCard extends StatelessWidget {
+  final String itemNm;
+  final String unitNm;
+  final String whNm;
+  final String outDate;
+  final int outQty;
   final String imageUrl;
   final bool isSelected; // 외부에서 전달받는 선택 상태
   final ValueChanged<bool> onSelected; // 선택 토글 시 부모에게 알리는 콜백
 
-  const CheckItemCardV3({
+  const CheckOutItemCard({
     super.key,
-    required this.itemName,
-    required this.qty,
+    required this.itemNm,
+    required this.unitNm,
+    required this.whNm,
+    required this.outQty,
     required this.imageUrl,
     required this.isSelected,
     required this.onSelected,
+    required this.outDate,
   });
 
   @override
@@ -51,6 +57,46 @@ class CheckItemCardV3 extends StatelessWidget {
             // 2) Optional dark overlay for contrast
             Container(color: Colors.black26),
 
+            Positioned(
+              top: 5,
+              left: 4,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 5,
+                  vertical: 3,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: Colors.orangeAccent,
+                ),
+                child: const Text(
+                  '출고',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+
+            Positioned(
+              top: 5,
+              right: 4,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 5,
+                  vertical: 3,
+                ),
+                child: Text(
+                  outDate,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+
             // 3) Info panel at bottom
             Positioned(
               left: 0,
@@ -66,9 +112,10 @@ class CheckItemCardV3 extends StatelessWidget {
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          itemName,
+                          '$itemNm($unitNm)',
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -76,12 +123,36 @@ class CheckItemCardV3 extends StatelessWidget {
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 4),
                         Text(
-                          '$qty개',
+                          whNm,
                           style: const TextStyle(
                             color: Colors.white70,
+                            fontWeight: FontWeight.bold,
                             fontSize: 14,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          '수량',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontWeight: FontWeight.normal,
+                            fontSize: 14,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          '$outQty개',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
