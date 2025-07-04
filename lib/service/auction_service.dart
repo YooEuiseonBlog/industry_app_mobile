@@ -1,0 +1,61 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/service/dio_service.dart';
+
+class AuctionService {
+  final DioCookieClient _client;
+
+  AuctionService({DioCookieClient? client})
+      : _client = client ?? DioCookieClient();
+
+  Future<List<Map<String, dynamic>>> selectAuctionItemList({
+    String? itemNm,
+  }) async {
+    try {
+      final queryParameters = <String, dynamic>{
+        if (itemNm != null) 'itemNm': itemNm,
+      };
+      final resp = await _client.dio.get<List<dynamic>>(
+        '/mobile/idst/auction',
+        queryParameters: queryParameters,
+      );
+      return (resp.data ?? []).cast<Map<String, dynamic>>();
+    } on DioException catch (e) {
+      debugPrint('selectAuctionITemList dio ex: $e');
+      return [];
+    }
+  }
+
+  /// 2) 가상 창고 맵 조회
+  /// GET /mobile/idst/auction/vwh
+  Future<Map<int, String>> selectVWhMap() async {
+    final resp = await _client.dio.get<Map<String, dynamic>>(
+      '/mobile/idst/auction/vwh',
+    );
+    final data = resp.data ?? <String, dynamic>{};
+
+    // String key → int, dynamic value → String
+    final result = <int, String>{};
+    data.forEach((k, v) {
+      final key = int.tryParse(k);
+      if (key != null) {
+        result[key] = v?.toString() ?? '';
+      }
+    });
+    return result;
+  }
+
+  /// 3) 파트너(운송사) 맵 조회
+  /// GET /mobile/idst/auction/vptnr?actnYn=Y
+  Future<Map<String, String>> selectVPtnrMap({String? actnYn}) async {
+    final resp = await _client.dio.get<Map<String, dynamic>>(
+      '/mobile/idst/auction/vptnr',
+      queryParameters: {
+        if (actnYn != null && actnYn.isNotEmpty) 'actnYn': actnYn,
+      },
+    );
+    final data = resp.data ?? <String, dynamic>{};
+    // dynamic value → String
+    return data.map((k, v) => MapEntry(k, v?.toString() ?? ''));
+  }
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/screen/auction/auction_screen.dart';
 import 'package:industry_app_mobile/screen/deli/deli_list_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_list_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_screen.dart';
@@ -43,7 +44,15 @@ final shortcuts = [
     'icon': Icons.gavel,
     'label': '경매',
     'onTap': (BuildContext cxt) {
-      debugPrint('경매 tapped');
+      Navigator.push(
+        cxt,
+        MaterialPageRoute(
+          builder: (_) => const AuctionScreen(),
+          settings: const RouteSettings(
+            name: 'auction',
+          ),
+        ),
+      );
     },
     'color': Colors.green.shade700,
   },
