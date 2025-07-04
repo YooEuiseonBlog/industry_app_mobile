@@ -89,4 +89,24 @@ class DeliService {
       return [];
     }
   }
+
+  Future<void> insertDeli({
+    required Map<String, dynamic> deliHMap,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    try {
+      final payload = <String, dynamic>{
+        ...deliHMap,
+        'items': items,
+      };
+
+      await _client.dio.post(
+        '/mobile/idst/deli',
+        data: payload,
+      );
+    } on DioException catch (e) {
+      debugPrint('insertDeil dio ex: $e');
+      rethrow;
+    }
+  }
 }

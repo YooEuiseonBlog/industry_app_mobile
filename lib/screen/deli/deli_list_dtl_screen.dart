@@ -13,6 +13,24 @@ class DeliListDtlScreen extends StatelessWidget {
     required this.deliMap,
   });
 
+  /// procRKey, itemId가 같은 항목들끼리 deliQty와 deliAmnt를 합쳐서 반환하는 Getter
+  List<Map<String, dynamic>> get groupedItems {
+    final Map<String, Map<String, dynamic>> temp = {};
+    final rawItems = (deliMap['items'] as List).cast<Map<String, dynamic>>();
+    for (var item in rawItems) {
+      final key = '${item['procRKey']}_${item['itemId']}';
+      if (temp.containsKey(key)) {
+        temp[key]!['deliQty'] =
+            (temp[key]!['deliQty'] as num) + (item['deliQty'] as num);
+        temp[key]!['deliAmnt'] =
+            (temp[key]!['deliAmnt'] as num) + (item['deliAmnt'] as num);
+      } else {
+        temp[key] = Map<String, dynamic>.from(item);
+      }
+    }
+    return temp.values.toList();
+  }
+
   Color _getStatColor(String stat) {
     return switch (stat) {
       '0' => Colors.grey, // 배송 접수
@@ -33,7 +51,7 @@ class DeliListDtlScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = (deliMap['items'] as List).cast<Map<String, dynamic>>();
+    final items = groupedItems;
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: Colors.white,
@@ -139,7 +157,7 @@ class DeliListDtlScreen extends StatelessWidget {
                     itemCount: items.length,
                     itemBuilder: (context, index) {
                       final item = items[index];
-                      return _buildItemCard(item: item);
+                      return _buildDeliItemCard(item: item);
                     },
                     separatorBuilder: (context, index) => const Padding(
                       padding: EdgeInsets.symmetric(vertical: 10),
@@ -180,7 +198,7 @@ class DeliListDtlScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildItemCard({required Map<String, dynamic> item}) {
+  Widget _buildDeliItemCard({required Map<String, dynamic> item}) {
     final formattedPrice = formatCurrency(item['price'] as double? ?? 0.0);
     final formattedAmnt = formatCurrency(item['deliAmnt']);
     return Container(

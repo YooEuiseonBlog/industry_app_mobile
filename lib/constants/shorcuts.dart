@@ -61,7 +61,10 @@ final shortcuts = [
     'label': '배송',
     'onTap': (BuildContext cxt) {
       Navigator.push(
-          cxt, MaterialPageRoute(builder: (_) => const DeliListScreen()));
+          cxt,
+          MaterialPageRoute(
+              builder: (_) => const DeliListScreen(),
+              settings: const RouteSettings(name: 'deliList')));
     },
     'color': Colors.green.shade700,
   },

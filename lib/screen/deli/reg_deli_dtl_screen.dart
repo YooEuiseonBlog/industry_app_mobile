@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/formatter/formats.dart';
 import 'package:industry_app_mobile/service/deli_service.dart';
@@ -20,6 +21,9 @@ class _RegDeliDtlScreenState extends State<RegDeliDtlScreen> {
   List<Map<String, dynamic>> _outWhList = [];
   final DeliService _deliService = DeliService();
   bool get _hasSelection => _outWhList.any((item) => item['selected'] as bool);
+  List<Map<String, dynamic>> get _selectedItems =>
+      _outWhList.where((owh) => owh['selected'] as bool).toList();
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -42,7 +46,41 @@ class _RegDeliDtlScreenState extends State<RegDeliDtlScreen> {
     });
   }
 
-  Future<void> _submitRegDeli() async {}
+  Future<void> _saveDeliData() async {
+    try {
+      if (_isLoading) return;
+      setState(() {
+        _isLoading = true;
+      });
+
+      if (_selectedItems.isEmpty) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('배송할 출고품목을 선택해주세요.')));
+      } else {
+        await _deliService.insertDeli(
+          deliHMap: widget.deliHMap,
+          items: _selectedItems,
+        );
+        setState(() {
+          _outWhList.removeWhere((item) => item['selected'] as bool);
+          ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('선택한 출고 품목을 배송 등록하였습니다.')));
+          Navigator.of(context)
+              .popUntil((route) => route.settings.name == 'deliList');
+        });
+      }
+    } on DioException catch (e) {
+      debugPrint('_saveDeliData ex: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('배송 등록 중 에러가 발생하였습니다.')));
+      }
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
 
   void _clearSelection() {
     for (var item in _outWhList) {
@@ -159,7 +197,7 @@ class _RegDeliDtlScreenState extends State<RegDeliDtlScreen> {
                   ),
                   const Spacer(),
                   ElevatedButton(
-                    onPressed: () {},
+                    onPressed: _saveDeliData,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0CC277),
                       minimumSize: const Size(100, 44),

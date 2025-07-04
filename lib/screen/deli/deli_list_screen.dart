@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/observer/route_observer.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
 import 'package:industry_app_mobile/screen/deli/deli_list_dtl_screen.dart';
 import 'package:industry_app_mobile/screen/deli/reg_deli_screen.dart.dart';
@@ -16,7 +17,7 @@ class DeliListScreen extends StatefulWidget {
   State<DeliListScreen> createState() => _DeliListScreenState();
 }
 
-class _DeliListScreenState extends State<DeliListScreen> {
+class _DeliListScreenState extends State<DeliListScreen> with RouteAware {
   List<Map<String, dynamic>> _deliList = [];
   final DeliService _deliService = DeliService();
   DateTime? _selectedDate;
@@ -28,7 +29,24 @@ class _DeliListScreenState extends State<DeliListScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final modalRoute = ModalRoute.of(context);
+    if (modalRoute is PageRoute) {
+      // PageRoute 이어야 구독 가능
+      routeObserver.subscribe(this, modalRoute);
+    }
+  }
+
+  @override
+  void didPopNext() {
+    _loadDeliList();
+  }
+
+  @override
   void dispose() {
+    routeObserver.unsubscribe(this);
     super.dispose();
   }
 
@@ -51,9 +69,11 @@ class _DeliListScreenState extends State<DeliListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (context.read<AppStateProvider>().state.navIndex != 3) {
-      context.read<AppStateProvider>().setNavIndex(3);
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && context.read<AppStateProvider>().state.navIndex != 3) {
+        context.read<AppStateProvider>().setNavIndex(3);
+      }
+    });
 
     return Scaffold(
       appBar: const MobileAppBar(
@@ -86,8 +106,8 @@ class _DeliListScreenState extends State<DeliListScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const RegDeliScreen(),
-                      ),
+                          builder: (_) => const RegDeliScreen(),
+                          settings: const RouteSettings(name: 'regDeli')),
                     );
                   },
                   icon: const Icon(

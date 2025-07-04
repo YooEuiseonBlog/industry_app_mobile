@@ -294,6 +294,7 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
         builder: (_) => RegDeliDtlScreen(
           deliHMap: deliHMap,
         ),
+        settings: const RouteSettings(name: 'regDeliDtl'),
       ),
     );
   }
