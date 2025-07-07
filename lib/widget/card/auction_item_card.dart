@@ -99,7 +99,7 @@ class AuctionItemCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('주문수량'),
+                      const Text('필요수량'),
                       Text(
                         '${qty.toInt()}개',
                         style: const TextStyle(

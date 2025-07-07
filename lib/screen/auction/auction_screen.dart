@@ -37,7 +37,8 @@ class _AuctionScreenState extends State<AuctionScreen> {
 
   Future<void> _loadAuctionItems() async {
     final rawList = await _auctionService.selectAuctionItemList(
-        itemNm: _itemNmCtrl.text.trim());
+      itemNm: _itemNmCtrl.text.trim(),
+    );
     setState(() {
       _items = rawList;
     });
@@ -57,7 +58,7 @@ class _AuctionScreenState extends State<AuctionScreen> {
   void _showAuctionModal({
     required Map<String, dynamic> item,
   }) async {
-    final rst = await showModalBottomSheet<String>(
+    final rst = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -66,10 +67,16 @@ class _AuctionScreenState extends State<AuctionScreen> {
       builder: (_) => AuctionModal(
         itemId: item['itemId'],
         itemNm: item['itemNm'],
-        soQty: item['soQty'],
+        rmnQty: item['rmnQty'],
         vPtnrMap: _vPtnrMap,
       ),
     );
+    if (rst != null && rst) {
+      setState(() {
+        _items.removeWhere(
+            (i) => (i['itemId'] as int) == (item['itemId'] as int));
+      });
+    }
   }
 
   @override
@@ -101,7 +108,7 @@ class _AuctionScreenState extends State<AuctionScreen> {
                   return AuctionItemCard(
                     itemNm: item['itemNm'],
                     unitNm: item['unitNm'],
-                    qty: item['soQty'] as double? ?? 0.0,
+                    qty: item['rmnQty'] as double? ?? 0.0,
                     mnfct: item['mnfct'],
                     origin: item['origin'],
                     image: item['image1'],
@@ -121,14 +128,14 @@ class _AuctionScreenState extends State<AuctionScreen> {
 class AuctionModal extends StatefulWidget {
   final int itemId;
   final String itemNm;
-  final double soQty;
+  final double rmnQty;
   final Map<String, String> vPtnrMap;
   const AuctionModal({
     super.key,
     required this.vPtnrMap,
     required this.itemId,
     required this.itemNm,
-    required this.soQty,
+    required this.rmnQty,
   });
 
   @override
@@ -139,6 +146,7 @@ class _AuctionModalState extends State<AuctionModal> {
   final _vPtnrNmCtrl = TextEditingController();
   final _priceCtrl = TextEditingController();
   final _qtyCtrl = TextEditingController();
+  final _auctionService = AuctionService();
 
   Map<String, String> _vPtnrMap = {};
   String? _selectedVPtnrKey;
@@ -146,7 +154,8 @@ class _AuctionModalState extends State<AuctionModal> {
   bool _isLoading = false;
 
   bool get _isEntered =>
-      double.tryParse(_qtyCtrl.text.trim()) == widget.soQty &&
+      _qtyCtrl.text.isNotEmpty &&
+      (double.tryParse(_qtyCtrl.text.trim())! >= widget.rmnQty) &&
       _priceCtrl.text.isNotEmpty &&
       _vPtnrNmCtrl.text.isNotEmpty &&
       _selectedVPtnrKey != '-1';
@@ -168,6 +177,7 @@ class _AuctionModalState extends State<AuctionModal> {
 
   Future<void> _submitAuction() async {
     if (_isLoading) return;
+    if (!_isEntered) return;
     _isLoading = true;
 
     try {
@@ -180,9 +190,23 @@ class _AuctionModalState extends State<AuctionModal> {
       final itemId = widget.itemId;
       final qty = double.tryParse(_qtyCtrl.text.trim());
       final price = double.tryParse(_priceCtrl.text.trim().replaceAll(',', ''));
+
+      await _auctionService.submitAuction(
+        itemId: itemId,
+        qty: qty!,
+        price: price!,
+        vPtnrId: vPtnrId,
+        vPtnrNm: vPtnrNm,
+      );
+      if (mounted) {
+        Navigator.pop(context, true);
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('${widget.itemNm}를(을) 구매하였습니다.')));
+      }
     } on Exception catch (e) {
       debugPrint('$e');
       setState(() {
+        Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('경매 구매하기 중에 에러가 발생하였습니다.')));
       });
@@ -223,7 +247,7 @@ class _AuctionModalState extends State<AuctionModal> {
                 _vPtnrNmCtrl.text = '';
               } else {
                 _vPtnrNmCtrl.text = _vPtnrMap[newKey]!;
-                _qtyCtrl.text = widget.soQty.toInt().toString();
+                _qtyCtrl.text = widget.rmnQty.toInt().toString();
               }
             } else {
               _vPtnrNmCtrl.text = '';
@@ -285,7 +309,7 @@ class _AuctionModalState extends State<AuctionModal> {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      '수량: ${(widget.soQty as num).toInt()}',
+                      '수량: ${(widget.rmnQty as num).toInt()}',
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -390,7 +414,7 @@ class _AuctionModalState extends State<AuctionModal> {
                   ),
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: _isEntered ? () {} : null,
+                    onPressed: _isEntered ? _submitAuction : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green,
                       foregroundColor: Colors.white,

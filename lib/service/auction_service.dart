@@ -58,4 +58,29 @@ class AuctionService {
     // dynamic value → String
     return data.map((k, v) => MapEntry(k, v?.toString() ?? ''));
   }
+
+  Future<void> submitAuction({
+    required int itemId,
+    String? vPtnrId,
+    String? vPtnrNm,
+    required double qty,
+    required double price,
+  }) async {
+    final payload = <String, dynamic>{
+      'itemId': itemId,
+      'vPtnrId': vPtnrId,
+      'vPtnrNm': vPtnrNm,
+      'qty': qty,
+      'price': price,
+    };
+    try {
+      await _client.dio.post(
+        '/mobile/idst/auction',
+        data: payload,
+      );
+    } on DioException catch (e) {
+      debugPrint('submitAuction ex: $e');
+      rethrow;
+    }
+  }
 }
