@@ -153,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '조은뜰',
+                          '애뜰로(유통사)',
                           style: TextStyle(
                             fontSize: 36,
                             fontWeight: FontWeight.bold,
