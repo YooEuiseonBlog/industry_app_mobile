@@ -34,7 +34,7 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
       }
     } else {
       return const Text(
-        '조은뜰',
+        '애뜰로',
         style: TextStyle(
             color: Colors.green, fontSize: 20, fontWeight: FontWeight.w900),
       );
