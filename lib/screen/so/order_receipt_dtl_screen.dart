@@ -445,10 +445,17 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
   final SoService _soService = SoService();
   final List<int> entries = [0];
   bool _isLoading = false;
-  List<Map<String, dynamic>> _stckList = [];
+  List<Map<String, dynamic>> _stckList = [
+    {
+      'whCd': null,
+      'whNm': '선택',
+      'itemId': null,
+      'stckQty': 0.0,
+    },
+  ];
 
   // 각 행별 선택된 재고번호
-  final List<int?> selectedStckNos = [null];
+  final List<int?> selectedWhCds = [null];
 
   // 각 행별 수량 컨트롤러
   final List<TextEditingController> qtyControllers = [TextEditingController()];
@@ -474,12 +481,17 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
   }
 
   Future<void> _loadStckList() async {
-    var stckList = await _soService.getStckList(itemId: widget.item['itemId']);
+    var raw = await _soService.getStckList(itemId: widget.item['itemId']);
 
     setState(() {
       _stckList = [
-        {'stckNo': null},
-        ...stckList
+        {
+          'whCd': null,
+          'whNm': '선택',
+          'itemId': widget.item['itemId'],
+          'stckQty': 0.0
+        },
+        ...raw
       ];
     });
   }
@@ -489,16 +501,24 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
       .map((c) => double.tryParse(c.text) ?? 0)
       .fold(0.0, (a, b) => a + b);
 
+  // 각 행별 최대 재고
+  double _maxForRow(int idx) {
+    final cd = selectedWhCds[idx];
+    if (cd == null) return 0.0;
+    return (_stckList.firstWhere((e) => e['whCd'] == cd)['stckQty'] as num)
+        .toDouble();
+  }
+
   /// 추가 버튼 활성 여부:
   /// 1) 모든 행에 창고 선택 & 수량 입력 완료
   /// 2) 합계가 soQty 미만
   bool get _canAdd {
-    // (1) 빈 값이 있는지 검사
+    // 모든 행에 whCd 선택 & qty 입력, 총합 < soQty
     for (var i = 0; i < entries.length; i++) {
-      if (selectedStckNos[i] == null) return false;
-      if (qtyControllers[i].text.isEmpty) return false;
+      if (selectedWhCds[i] == null || qtyControllers[i].text.isEmpty) {
+        return false;
+      }
     }
-    // (2) 총합 < soQty
     return _currentTotal < _soQty;
   }
 
@@ -506,12 +526,8 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
   bool get isValid {
     if (_currentTotal != _soQty) return false;
     for (var i = 0; i < entries.length; i++) {
-      final no = selectedStckNos[i]!;
       final entered = double.tryParse(qtyControllers[i].text) ?? 0;
-      final maxStock =
-          (_stckList.firstWhere((s) => s['stckNo'] == no)['stckQty'] as num)
-              .toDouble();
-      if (entered <= 0 || entered > maxStock) return false;
+      if (entered <= 0 || entered > _maxForRow(i)) return false;
     }
     return true;
   }
@@ -523,10 +539,10 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
 
     final payload = <Map<String, dynamic>>[];
     for (var i = 0; i < entries.length; i++) {
-      final stckNo = selectedStckNos[i];
+      final whCd = selectedWhCds[i];
       final qty = double.tryParse(qtyControllers[i].text) ?? 0;
-      if (stckNo != null && qty > 0) {
-        payload.add({'stckNo': stckNo, 'qty': qty});
+      if (whCd != null && qty > 0) {
+        payload.add({'whCd': whCd, 'qty': qty});
       }
     }
 
@@ -616,7 +632,7 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                           ? () {
                               setState(() {
                                 entries.add(entries.length);
-                                selectedStckNos.add(null);
+                                selectedWhCds.add(null);
                                 qtyControllers.add(TextEditingController());
                               });
                             }
@@ -644,14 +660,8 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   itemCount: entries.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
-                  itemBuilder: (ctx, idx) {
-                    // 선택된 창고별 최대 수량
-                    final no = selectedStckNos[idx];
-                    final maxStock = no != null
-                        ? (_stckList.firstWhere(
-                                (s) => s['stckNo'] == no)['stckQty'] as num)
-                            .toDouble()
-                        : 0.0;
+                  itemBuilder: (_, idx) {
+                    final maxStock = _maxForRow(idx);
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Column(
@@ -666,28 +676,24 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                                   EdgeInsets.symmetric(vertical: 12),
                             ),
                             isExpanded: true,
-                            items: _stckList.map((stck) {
-                              final no = stck['stckNo'] as int?;
-                              var label = '선택';
-                              if (no != null) {
-                                final qty = (stck['stckQty'] as num).toInt();
-                                final price = stck['price'] as double;
-                                final whNm = stck['whNm'] as String;
-                                final prod = stck['prodDate'] as String;
-                                final exp = stck['expDate'] as String;
-                                final formattedPrice = formatCurrency(price);
-                                label = '$whNm/$qty/$prod/$exp/$formattedPrice';
-                              }
+                            items: _stckList.map((st) {
+                              final whCd = st['whCd'] as int?;
+                              final whNm = st['whNm'] as String;
+                              final unitNm = st['unitNm'] as String? ?? '-';
+                              final qty = (st['stckQty'] as num).toInt();
+
+                              final label =
+                                  whCd != null ? '$whNm/$qty/$unitNm' : '선택';
 
                               return DropdownMenuItem<int?>(
-                                value: no,
+                                value: whCd,
                                 child: Text(label),
                               );
                             }).toList(),
-                            value: selectedStckNos[idx],
+                            value: selectedWhCds[idx],
                             onChanged: (val) {
                               setState(() {
-                                selectedStckNos[idx] = val;
+                                selectedWhCds[idx] = val;
                               });
                             },
                           ),
@@ -697,7 +703,7 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                           // 출고 수량 입력: 선택된 창고 있을 때만 활성화
                           TextField(
                             controller: qtyControllers[idx],
-                            enabled: selectedStckNos[idx] != null,
+                            enabled: selectedWhCds[idx] != null,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly, // 숫자만
                               ThousandsFormatter(), // 천 단위 콤마
