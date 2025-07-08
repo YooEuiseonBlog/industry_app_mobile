@@ -116,15 +116,15 @@ class _OrderListDtlScreenState extends State<OrderListDtlScreen> {
                   ),
                   InfoRow(
                     label: '우편번호',
-                    value: getOrHyphen(_poMap['partnerZipCd']),
+                    value: getOrHyphen(_poMap['zipCd']),
                   ),
                   InfoRow(
                     label: '주소',
-                    value: getOrHyphen(_poMap['partnerAddr']),
+                    value: getOrHyphen(_poMap['addr']),
                   ),
                   InfoRow(
                     label: '상세주소',
-                    value: getOrHyphen(_poMap['partnerAddrDtl']),
+                    value: getOrHyphen(_poMap['addrDtl']),
                   ),
                   InfoRow(
                     label: '상태',

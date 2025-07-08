@@ -32,7 +32,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
   Future<void> _loadPoList() async {
     try {
       // 선택된 날짜(_selectedDate)를 soDate 파라미터로 넘깁니다.
-      _poList = await _poService.getPoList(poDate: _selectedDate);
+      _poList = await _poService.selectPoList(poDate: _selectedDate);
       setState(() {});
     } catch (e) {
       debugPrint('Error fetching SO list: $e');

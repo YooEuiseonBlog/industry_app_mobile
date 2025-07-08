@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/service/dio_service.dart';
+import 'package:intl/intl.dart';
 
 class AuctionService {
   final DioCookieClient _client;

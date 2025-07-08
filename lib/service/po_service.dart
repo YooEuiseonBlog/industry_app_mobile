@@ -9,7 +9,7 @@ class PoService {
   PoService({DioCookieClient? client}) : _client = client ?? DioCookieClient();
 
   /// industCd에 해당하는 PO 헤더 리스트를 가져옵니다.
-  Future<List<Map<String, dynamic>>> getPoList({
+  Future<List<Map<String, dynamic>>> selectPoList({
     DateTime? poDate,
   }) async {
     try {
@@ -27,10 +27,11 @@ class PoService {
       }
       return [];
     } on DioException catch (e) {
-      debugPrint('getPoList DioError: ${e.response?.statusCode} ${e.message}');
+      debugPrint(
+          'selectPoList DioError: ${e.response?.statusCode} ${e.message}');
       return [];
     } catch (e) {
-      debugPrint('getPoList Unexpected error: $e');
+      debugPrint('selectPoList Unexpected error: $e');
       return [];
     }
   }

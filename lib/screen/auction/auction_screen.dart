@@ -144,7 +144,7 @@ class AuctionModal extends StatefulWidget {
 
 class _AuctionModalState extends State<AuctionModal> {
   final _vPtnrNmCtrl = TextEditingController();
-  final _priceCtrl = TextEditingController();
+  final _amntCtrl = TextEditingController();
   final _qtyCtrl = TextEditingController();
   final _auctionService = AuctionService();
 
@@ -156,7 +156,7 @@ class _AuctionModalState extends State<AuctionModal> {
   bool get _isEntered =>
       _qtyCtrl.text.isNotEmpty &&
       (double.tryParse(_qtyCtrl.text.trim())! >= widget.rmnQty) &&
-      _priceCtrl.text.isNotEmpty &&
+      _amntCtrl.text.isNotEmpty &&
       _vPtnrNmCtrl.text.isNotEmpty &&
       _selectedVPtnrKey != '-1';
 
@@ -171,7 +171,7 @@ class _AuctionModalState extends State<AuctionModal> {
   void dispose() {
     _qtyCtrl.dispose();
     _vPtnrNmCtrl.dispose();
-    _priceCtrl.dispose();
+    _amntCtrl.dispose();
     super.dispose();
   }
 
@@ -189,12 +189,13 @@ class _AuctionModalState extends State<AuctionModal> {
       final vPtnrNm = _vPtnrNmCtrl.text.trim();
       final itemId = widget.itemId;
       final qty = double.tryParse(_qtyCtrl.text.trim());
-      final price = double.tryParse(_priceCtrl.text.trim().replaceAll(',', ''));
+      final amnt = double.tryParse(_amntCtrl.text.trim().replaceAll(',', ''));
+      final price = (amnt! / qty!).toInt().toDouble();
 
       await _auctionService.submitAuction(
         itemId: itemId,
-        qty: qty!,
-        price: price!,
+        qty: qty,
+        price: price,
         vPtnrId: vPtnrId,
         vPtnrNm: vPtnrNm,
       );
@@ -370,7 +371,7 @@ class _AuctionModalState extends State<AuctionModal> {
                       width: 300,
                       child: CustomTextField(
                         hintText: '구매 금액',
-                        controller: _priceCtrl,
+                        controller: _amntCtrl,
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
                           ThousandsFormatter(),
