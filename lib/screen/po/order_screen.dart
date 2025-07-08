@@ -20,6 +20,7 @@ class OrderScreen extends StatefulWidget {
 class _OrderScreenState extends State<OrderScreen> with RouteAware {
   static const double _priceRangeMinValue = 0;
   static const double _priceRangeMaxValue = 100000;
+  bool _isLoading = false;
 
   double minPrice = _priceRangeMinValue;
   double maxPrice = _priceRangeMaxValue;
@@ -117,6 +118,10 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
   }
 
   Future<void> _loadItems() async {
+    if (_isLoading) return;
+    setState(() {
+      _isLoading = true;
+    });
     try {
       var items = await _poService.getPoItemList(
         supplyTypes: _selectedSupplyTypes.isEmpty ? null : _selectedSupplyTypes,
@@ -141,6 +146,10 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('아이템을 불러오는 중에 에러가 발생했습니다.')),
       );
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
 
@@ -283,40 +292,44 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
               _buildFilterBar(),
               const SizedBox(height: 8),
               Expanded(
-                child: _items.isEmpty
-                    ? const Center(child: Text('데이터가 없습니다.'))
-                    : GridView.builder(
-                        itemCount: _items.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
-                          childAspectRatio: 0.68,
-                        ),
-                        itemBuilder: (context, index) {
-                          final item = _items[index];
-                          return ItemControlCard(
-                            industNm: item['industNm'],
-                            itemNm: item['itemNm'],
-                            image: item['image1'],
-                            price: item['price'],
-                            mnfct: item['mnfct'],
-                            qty: item['qty'],
-                            isSelected: item['selected'],
-                            openYn: item['openYn'],
-                            virtualYn: item['virtualYn'],
-                            supplyType: item['supplyType'],
-                            onQuantityChanged: (value) {
-                              setState(() {
-                                item['qty'] = value;
-                                item['selected'] = value > 0;
-                              });
+                child: _isLoading
+                    ? const Center(
+                        child: CircularProgressIndicator(),
+                      )
+                    : _items.isEmpty
+                        ? const Center(child: Text('데이터가 없습니다.'))
+                        : GridView.builder(
+                            itemCount: _items.length,
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 8,
+                              mainAxisSpacing: 8,
+                              childAspectRatio: 0.68,
+                            ),
+                            itemBuilder: (context, index) {
+                              final item = _items[index];
+                              return ItemControlCard(
+                                industNm: item['industNm'],
+                                itemNm: item['itemNm'],
+                                image: item['image1'],
+                                price: item['price'],
+                                mnfct: item['mnfct'],
+                                qty: item['qty'],
+                                isSelected: item['selected'],
+                                openYn: item['openYn'],
+                                virtualYn: item['virtualYn'],
+                                supplyType: item['supplyType'],
+                                onQuantityChanged: (value) {
+                                  setState(() {
+                                    item['qty'] = value;
+                                    item['selected'] = value > 0;
+                                  });
+                                },
+                                resetToggle: _resetToggle,
+                              );
                             },
-                            resetToggle: _resetToggle,
-                          );
-                        },
-                      ),
+                          ),
               ),
             ],
           ),
