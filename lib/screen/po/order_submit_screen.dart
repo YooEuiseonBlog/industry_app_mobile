@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/formatter/formats.dart';
 import 'package:industry_app_mobile/model/address_models.dart';
 import 'package:industry_app_mobile/screen/mypage/industry/search_addr_screen.dart';
+import 'package:industry_app_mobile/screen/po/order_list_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_success_screen.dart';
 import 'package:industry_app_mobile/service/po_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
@@ -134,12 +135,25 @@ class _OrderSubmitScreenState extends State<OrderSubmitScreen> {
       );
 
       if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const OrderSuccessScreen(),
-          ),
+        // 1) 현재까지 쌓인 모든 라우트를 팝하고 첫 번째(홈) 화면으로 돌아간다
+        Navigator.of(context).popUntil((route) => route.isFirst);
+
+        // 2) OrderListScreen을 푸시
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const OrderListScreen()),
         );
+
+        // 3) 이어서 OrderSuccessScreen을 푸시
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const OrderSuccessScreen()),
+        );
+        // // 3) 이어서 OrderSuccessScreen을 푸시
+        // Navigator.pushReplacement(
+        //   context,
+        //   MaterialPageRoute(
+        //     builder: (_) => const OrderSuccessScreen(),
+        //   ),
+        // );
       }
     } on Exception catch (e) {
       debugPrint('$e');

@@ -57,7 +57,7 @@ class OrderSuccessScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8)),
                   ),
                   child: const Text(
-                    '발주 목록으로 돌아가기',
+                    '발주내역으로 가기',
                     style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
