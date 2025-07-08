@@ -36,7 +36,7 @@ class SoService {
 
   /// 재고 목록 조회
   /// GET /mobile/idst/stck?itemId={itemId}
-  Future<List<Map<String, dynamic>>> getStckList({
+  Future<List<Map<String, dynamic>>> selectStckList({
     required int itemId,
   }) async {
     try {

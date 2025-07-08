@@ -101,7 +101,7 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
         return ReleaseRequestModal(soNo: soNo, item: item);
       },
     );
-    if (result == true) {
+    if (result != null && result) {
       setState(() {
         if (mounted) {
           final statNm = context
@@ -447,6 +447,7 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
   bool _isLoading = false;
   List<Map<String, dynamic>> _stckList = [
     {
+      'stckNo': null,
       'whCd': null,
       'whNm': '선택',
       'itemId': null,
@@ -455,20 +456,14 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
   ];
 
   // 각 행별 선택된 재고번호
-  final List<int?> selectedWhCds = [null];
+  final List<int?> selectedStckNos = [null];
 
   // 각 행별 수량 컨트롤러
   final List<TextEditingController> qtyControllers = [TextEditingController()];
-  late final String _soNo;
-  late final double _soQty;
-  late final String _itemNm;
 
   @override
   void initState() {
     super.initState();
-    _soNo = widget.soNo;
-    _soQty = widget.item['soQty'] as double? ?? 0.0;
-    _itemNm = widget.item['itemNm'] as String? ?? '';
     _loadStckList();
   }
 
@@ -481,11 +476,12 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
   }
 
   Future<void> _loadStckList() async {
-    var raw = await _soService.getStckList(itemId: widget.item['itemId']);
+    var raw = await _soService.selectStckList(itemId: widget.item['itemId']);
 
     setState(() {
       _stckList = [
         {
+          'stckNo': null,
           'whCd': null,
           'whNm': '선택',
           'itemId': widget.item['itemId'],
@@ -503,9 +499,10 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
 
   // 각 행별 최대 재고
   double _maxForRow(int idx) {
-    final cd = selectedWhCds[idx];
-    if (cd == null) return 0.0;
-    return (_stckList.firstWhere((e) => e['whCd'] == cd)['stckQty'] as num)
+    final stckNo = selectedStckNos[idx];
+    if (stckNo == null) return 0.0;
+    return (_stckList.firstWhere((e) => e['stckNo'] == stckNo)['stckQty']
+            as num)
         .toDouble();
   }
 
@@ -513,18 +510,20 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
   /// 1) 모든 행에 창고 선택 & 수량 입력 완료
   /// 2) 합계가 soQty 미만
   bool get _canAdd {
-    // 모든 행에 whCd 선택 & qty 입력, 총합 < soQty
+    final soQty = widget.item['soQty'] as double? ?? 0.0;
+    // 모든 행에 stckNo 선택 & qty 입력, 총합 < soQty
     for (var i = 0; i < entries.length; i++) {
-      if (selectedWhCds[i] == null || qtyControllers[i].text.isEmpty) {
+      if (selectedStckNos[i] == null || qtyControllers[i].text.isEmpty) {
         return false;
       }
     }
-    return _currentTotal < _soQty;
+    return _currentTotal < soQty;
   }
 
   /// 최종 제출 가능 여부 (기존 로직)
   bool get isValid {
-    if (_currentTotal != _soQty) return false;
+    final soQty = widget.item['soQty'] as double? ?? 0.0;
+    if (_currentTotal != soQty) return false;
     for (var i = 0; i < entries.length; i++) {
       final entered = double.tryParse(qtyControllers[i].text) ?? 0;
       if (entered <= 0 || entered > _maxForRow(i)) return false;
@@ -533,22 +532,38 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
   }
 
   Future<void> _submitRegOutWh() async {
-    debugPrint('isValid: $isValid');
     if (_isLoading) return;
-    _isLoading = true;
+    setState(() {
+      _isLoading = true;
+    });
 
-    final payload = <Map<String, dynamic>>[];
+    // 1) 같은 stckNo끼리 합산할 Map 생성
+    final soQty = widget.item['soQty'] as double? ?? 0.0;
+    final Map<int, double> grouped = {};
+
     for (var i = 0; i < entries.length; i++) {
-      final whCd = selectedWhCds[i];
-      final qty = double.tryParse(qtyControllers[i].text) ?? 0;
-      if (whCd != null && qty > 0) {
-        payload.add({'whCd': whCd, 'qty': qty});
-      }
+      final stckNo = selectedStckNos[i];
+      final qty = double.tryParse(qtyControllers[i].text) ?? 0.0;
+      if (stckNo == null || qty <= 0) continue;
+
+      final prev = grouped[stckNo] ?? 0.0;
+      final sum = prev + qty;
+
+      // soQty를 넘지 않도록 cap
+      grouped[stckNo] = sum > soQty ? soQty : sum;
     }
+
+    // 2) Map을 List<Map<String, dynamic>> 형태로 반환
+    final payload = grouped.entries
+        .map((e) => <String, dynamic>{
+              'stckNo': e.key,
+              'qty': e.value,
+            })
+        .toList();
 
     try {
       await _soService.registerOutWh(
-        soNo: _soNo,
+        soNo: widget.soNo,
         soSeq: widget.item['soSeq'] as int,
         itemId: widget.item['itemId'] as int,
         stocks: payload,
@@ -620,7 +635,7 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '품목명: $_itemNm  /  수주량: ${_soQty.toInt()}',
+                      '품목명: ${widget.item['itemNm']}  /  수주량: ${((widget.item['soQty'] as num?) ?? 0.0).toInt()}',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -632,7 +647,7 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                           ? () {
                               setState(() {
                                 entries.add(entries.length);
-                                selectedWhCds.add(null);
+                                selectedStckNos.add(null);
                                 qtyControllers.add(TextEditingController());
                               });
                             }
@@ -677,23 +692,35 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                             ),
                             isExpanded: true,
                             items: _stckList.map((st) {
-                              final whCd = st['whCd'] as int?;
-                              final whNm = st['whNm'] as String;
+                              final stckNo = st['stckNo'] as int?;
+                              final whNm = st['whNm'] as String?;
                               final unitNm = st['unitNm'] as String? ?? '-';
                               final qty = (st['stckQty'] as num).toInt();
+                              final prodDate = st['prodDate'] != null
+                                  ? formatYyyyMMdd(st['prodDate'], '-')
+                                  : '';
+                              final expDate = st['expDate'] != null
+                                  ? formatYyyyMMdd(st['expDate'], '-')
+                                  : '';
 
-                              final label =
-                                  whCd != null ? '$whNm/$qty/$unitNm' : '선택';
+                              final label = stckNo != null
+                                  ? '$whNm / $qty / $unitNm / $prodDate ~ $expDate'
+                                  : '선택';
 
                               return DropdownMenuItem<int?>(
-                                value: whCd,
+                                value: stckNo,
                                 child: Text(label),
                               );
                             }).toList(),
-                            value: selectedWhCds[idx],
+                            value: selectedStckNos[idx],
                             onChanged: (val) {
                               setState(() {
-                                selectedWhCds[idx] = val;
+                                selectedStckNos[idx] = val;
+                                qtyControllers[idx].text = val != null
+                                    ? (widget.item['soQty'] as num? ?? 0.0)
+                                        .toInt()
+                                        .toString()
+                                    : '';
                               });
                             },
                           ),
@@ -703,7 +730,7 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                           // 출고 수량 입력: 선택된 창고 있을 때만 활성화
                           TextField(
                             controller: qtyControllers[idx],
-                            enabled: selectedWhCds[idx] != null,
+                            enabled: selectedStckNos[idx] != null,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly, // 숫자만
                               ThousandsFormatter(), // 천 단위 콤마
@@ -711,7 +738,10 @@ class _ReleaseRequestModalState extends State<ReleaseRequestModal> {
                             onChanged: (val) {
                               final parsed = double.tryParse(val) ?? 0;
                               // 재고량과 수주량 중 작은 값을 한도로 설정
-                              final limit = min(maxStock, _soQty);
+                              final limit = min(
+                                maxStock,
+                                widget.item['soQty'] as double? ?? 0.0,
+                              );
                               if (parsed > limit) {
                                 final capped = limit.toInt().toString();
                                 qtyControllers[idx].text = capped;
