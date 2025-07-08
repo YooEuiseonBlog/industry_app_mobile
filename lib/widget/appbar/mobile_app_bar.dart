@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/screen/chat/chat_room_screen.dart';
 
 class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
   final dynamic title;
   final bool showSearch;
   final bool showNotification;
   final bool showBasket;
+  final bool showChat;
   final Widget? leading;
   final PreferredSizeWidget? bottom;
   final bool isHome;
@@ -12,11 +14,12 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     this.bottom,
     this.title,
-    this.showSearch = true,
-    this.showBasket = true,
+    this.showSearch = false,
+    this.showBasket = false,
     this.showNotification = true,
     this.leading,
     this.isHome = false,
+    this.showChat = true,
   });
 
   Widget get _titleWidget {
@@ -110,6 +113,20 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
               // );
             },
             badgeCnt: basketCount,
+          ),
+        if (showChat)
+          // ignore: prefer_const_constructors
+          ActionButton(
+            icon: Icons.chat_bubble_outline,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ChatRoomScreen(),
+                  settings: const RouteSettings(name: 'chat'),
+                ),
+              );
+            },
           ),
       ],
       bottom: bottom,
