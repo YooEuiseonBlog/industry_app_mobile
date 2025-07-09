@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/screen/chat/chat_partner_screen.dart';
 import 'package:industry_app_mobile/service/chat_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
@@ -21,7 +22,18 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   }
 
   void _loadChatRooms() {
-    _chatRooms = _chatService.selectChatRoomList();
+    setState(() {
+      _chatRooms = _chatService.selectChatRoomList();
+    });
+  }
+
+  void _onPressFloatingButton() async {
+    final rst = await Navigator.push<bool>(
+        context, MaterialPageRoute(builder: (_) => const ChatPartnerScreen()));
+
+    if (rst != null && rst) {
+      _loadChatRooms();
+    }
   }
 
   @override
@@ -30,6 +42,15 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       appBar: const MobileAppBar(
         title: '채팅',
         showChat: false,
+      ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.green,
+        foregroundColor: Colors.white,
+        onPressed: _onPressFloatingButton,
+        child: const Icon(
+          Icons.add,
+          size: 30,
+        ),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

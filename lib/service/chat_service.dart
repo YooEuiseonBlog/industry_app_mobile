@@ -17,4 +17,33 @@ class ChatService {
       rethrow;
     }
   }
+
+  Future<void> insertChatRoom({
+    required String partnerCd,
+    required int partnerId,
+  }) async {
+    try {
+      await _client.dio.post(
+        '/mobile/idst/chat',
+        data: <String, dynamic>{
+          'partnerCd': partnerCd,
+          'partnerId': partnerId,
+        },
+      );
+    } on DioException catch (e) {
+      debugPrint('inserChatRoom err: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> selectChatPartnerList() async {
+    try {
+      final resp =
+          await _client.dio.get<List<dynamic>>('/mobile/idst/chat/partner');
+      return (resp.data ?? []).cast<Map<String, dynamic>>();
+    } on DioException catch (e) {
+      debugPrint('selectChatPartnerList ex: $e');
+      rethrow;
+    }
+  }
 }
