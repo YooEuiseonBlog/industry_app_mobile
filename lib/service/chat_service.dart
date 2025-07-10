@@ -46,4 +46,11 @@ class ChatService {
       rethrow;
     }
   }
+
+  Future<List<Map<String, dynamic>>> selectChatContent({
+    required int chatRoomId,
+  }) async {
+    final resp = await _client.dio.get<List<dynamic>>('/chat/$chatRoomId');
+    return (resp.data ?? []).cast<Map<String, dynamic>>();
+  }
 }
