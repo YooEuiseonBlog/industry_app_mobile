@@ -2,23 +2,30 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/constants/constants.dart';
-import 'package:web_socket_channel/web_socket_channel.dart';
+import 'package:web_socket_channel/io.dart';
 
 /// 순수 WebSocket 핸들러 프로토콜 대응
 class ChatSocketService {
   final int chatRoomId;
-  late final WebSocketChannel _channel;
+  late final IOWebSocketChannel _channel;
   final _controller = StreamController<dynamic>.broadcast();
 
   /// 서버에서 브로드캐스트한 이벤트(Map or List<Map>) 스트림
   Stream<dynamic> get eventStream => _controller.stream;
 
-  ChatSocketService({required this.chatRoomId}) {
-    // ws://10.0.2.2:8080/ws/{chatRoomId}
-    _channel = WebSocketChannel.connect(
+  ChatSocketService({
+    required this.chatRoomId,
+    required String token,
+  }) {
+    // ws://10.0.2.2:8080/api/ws/{chatRoomId}
+    _channel = IOWebSocketChannel.connect(
       Uri.parse('$WS_URL/$chatRoomId'),
+      headers: {
+        HttpHeaders.authorizationHeader: 'Bearer $token',
+      },
     );
     _channel.stream.listen((raw) {
       try {

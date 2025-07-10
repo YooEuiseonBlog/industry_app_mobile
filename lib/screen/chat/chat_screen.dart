@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/provider/user_provider.dart';
 import 'package:industry_app_mobile/service/chat_service.dart';
 import 'package:industry_app_mobile/service/chat_socket_service.dart';
+import 'package:industry_app_mobile/service/dio_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 import 'package:provider/provider.dart';
@@ -57,44 +58,60 @@ class _ChatScreenState extends State<ChatScreen> {
     });
 
     // 2) WebSocket 서비스 초기화
-    _socketService = ChatSocketService(chatRoomId: widget.chatRoomId);
-
-    // 3) 서버 이벤트(enter/read/send 결과) 구독
-    _sub = _socketService.eventStream.listen((event) {
-      setState(() {
-        if (event is List) {
-          // enter/read 업데이트 처리 (기존 로직)
-          for (var u in event) {
-            final idx = _messages.indexWhere(
-              (m) => m['chatContentId'] == u['chatContentId'],
-            );
-
-            if (idx != -1) {
-              _messages[idx]['readYn'] = u['readYn'];
-            }
-          }
-        } else if (event is Map<String, dynamic>) {
-          final msg = event;
-          // 새 메세지 도착
-          _messages.insert(0, msg);
-
-          // 만약 내가 보낸 메세지가 아니면 자동으로 읽음 처리 요청
-          final int myId = context.read<UserProvider>().state.userId!;
-          final int userId = msg['userId'] as int;
-          final int chatContentId = msg['chatContentId'] as int;
-
-          if (myId != userId) {
-            // 서버에 read 액션 보내기
-            _socketService.markRead(chatContentId: chatContentId);
-          }
+    DioCookieClient().getJwtToken().then(
+      (token) {
+        if (token == null) {
+          throw Exception('토큰이 없습니다.');
         }
-      });
-    }, onError: (e) {
-      // 에러 처리
-      debugPrint('on Error: $e');
-    });
 
-    _socketService.enter();
+        _socketService = ChatSocketService(
+          chatRoomId: widget.chatRoomId,
+          token: token,
+        );
+
+        // 3) 서버 이벤트(enter/read/send 결과) 구독
+        _sub = _socketService.eventStream.listen((event) {
+          setState(() {
+            if (event is List) {
+              // enter/read 업데이트 처리 (기존 로직)
+              for (var u in event) {
+                final idx = _messages.indexWhere(
+                  (m) => m['chatContentId'] == u['chatContentId'],
+                );
+
+                if (idx != -1) {
+                  _messages[idx]['readYn'] = u['readYn'];
+                }
+              }
+            } else if (event is Map<String, dynamic>) {
+              final msg = event;
+              // 새 메세지 도착
+              _messages.insert(0, msg);
+              _scrollController.animateTo(
+                0.0,
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOut,
+              );
+
+              // 만약 내가 보낸 메세지가 아니면 자동으로 읽음 처리 요청
+              final int myId = context.read<UserProvider>().state.userId!;
+              final int userId = msg['userId'] as int;
+              final int chatContentId = msg['chatContentId'] as int;
+
+              if (myId != userId) {
+                // 서버에 read 액션 보내기
+                _socketService.markRead(chatContentId: chatContentId);
+              }
+            }
+          });
+        }, onError: (e) {
+          // 에러 처리
+          debugPrint('on Error: $e');
+        });
+
+        _socketService.enter();
+      },
+    );
   }
 
   @override
@@ -106,11 +123,11 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  void _onSend(String val) {
+  void _onSend() {
     if (_isLoading) return;
     _isLoading = true;
     try {
-      final text = val.trim();
+      final text = _messageController.text.trim();
       if (text.isEmpty) return;
 
       _socketService.sendMessage(
@@ -135,76 +152,82 @@ class _ChatScreenState extends State<ChatScreen> {
         showNotification: false,
         showSearch: false,
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: _isLoading
-                ? const Center(
-                    child: CircularProgressIndicator(),
-                  )
-                : ListView.builder(
-                    reverse: true,
-                    controller: _scrollController,
-                    itemCount: _messages.length,
-                    itemBuilder: (context, idx) {
-                      final msg = _messages[idx];
-                      final content = msg['content'] as String?;
-                      final writeDate = msg['writeDate'] as String? ?? '';
-                      final isMe = myId == msg['userId'] as int?;
-                      final readYn = msg['readYn'] as String? ?? 'N';
+      body: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: 5,
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child: _isLoading
+                  ? const Center(
+                      child: CircularProgressIndicator(),
+                    )
+                  : ListView.builder(
+                      reverse: true,
+                      controller: _scrollController,
+                      itemCount: _messages.length,
+                      itemBuilder: (context, idx) {
+                        final msg = _messages[idx];
+                        final content = msg['content'] as String?;
+                        final writeDate = msg['writeDate'] as String? ?? '';
+                        final isMe = myId == msg['userId'] as int?;
+                        final readYn = msg['readYn'] as String? ?? 'N';
 
-                      return _buildBubble(
-                        content ?? '내용 없음',
-                        isMe,
-                        writeDate,
-                        readYn: readYn,
-                      );
-                    },
-                  ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            color: Colors.white,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: Colors.white,
-                        border: Border.all(
-                          color: Colors.green,
-                        )),
-                    child: TextField(
-                      controller: _messageController,
-                      decoration: const InputDecoration(
-                        hintText: '메시지를 입력하세요',
-                        border: InputBorder.none,
-                      ),
-                      onSubmitted: _onSend,
+                        return _buildBubble(
+                          content ?? '내용 없음',
+                          isMe,
+                          writeDate,
+                          readYn: readYn,
+                        );
+                      },
                     ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {},
-                  child: const Text(
-                    '전송',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
             ),
-          ),
-        ],
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              color: Colors.white,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: Colors.white,
+                          border: Border.all(
+                            color: Colors.green,
+                          )),
+                      child: TextField(
+                        controller: _messageController,
+                        decoration: const InputDecoration(
+                          hintText: '메시지를 입력하세요',
+                          border: InputBorder.none,
+                        ),
+                        onSubmitted: (val) => _onSend(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: _onSend,
+                    child: const Text(
+                      '전송',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
       bottomNavigationBar: const CustomBottomNavigationBar(),
     );

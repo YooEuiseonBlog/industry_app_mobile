@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/screen/chat/chat_partner_screen.dart';
+import 'package:industry_app_mobile/screen/chat/chat_screen.dart';
 import 'package:industry_app_mobile/service/chat_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
@@ -83,7 +84,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 return ListView.builder(
                   itemCount: chatRoomList.length,
                   itemBuilder: (context, index) {
-                    final room = chatRoomList[index];
+                    final chatRoom = chatRoomList[index];
+                    final chatRoomId = chatRoom['chatRoomId'] as int;
+                    final partnerCd = chatRoom['partnerCd'] as String;
+                    final partnerId = chatRoom['partnerUserId'] as int;
                     return ListTile(
                       leading: const Icon(Icons.chat_bubble_outline_outlined),
                       trailing: const Icon(Icons.navigate_next),
@@ -92,10 +96,19 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         fontWeight: FontWeight.bold,
                         color: Colors.black,
                       ),
-                      title: Text(room['partnerNm'] as String? ?? '이름 없음'),
-                      subtitle: Text('담당자: ${room['partnerUserNm']}'),
+                      title: Text(chatRoom['partnerNm'] as String? ?? '이름 없음'),
+                      subtitle: Text('담당자: ${chatRoom['partnerUserNm']}'),
                       onTap: () {
-                        // 채팅 화면으로 이동 등
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ChatScreen(
+                              chatRoomId: chatRoomId,
+                              partnerCd: partnerCd,
+                              partnerId: partnerId,
+                            ),
+                          ),
+                        );
                       },
                     );
                   },
