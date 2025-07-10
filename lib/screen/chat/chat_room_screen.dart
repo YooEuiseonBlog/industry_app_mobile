@@ -88,6 +88,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     final chatRoomId = chatRoom['chatRoomId'] as int;
                     final partnerCd = chatRoom['partnerCd'] as String;
                     final partnerId = chatRoom['partnerUserId'] as int;
+                    final partnerUserNm = chatRoom['partnerUserNm'] as String?;
                     return ListTile(
                       leading: const Icon(Icons.chat_bubble_outline_outlined),
                       trailing: const Icon(Icons.navigate_next),
@@ -97,7 +98,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         color: Colors.black,
                       ),
                       title: Text(chatRoom['partnerNm'] as String? ?? '이름 없음'),
-                      subtitle: Text('담당자: ${chatRoom['partnerUserNm']}'),
+                      subtitle: Text('담당자: $partnerUserNm'),
                       onTap: () {
                         Navigator.push(
                           context,
@@ -106,6 +107,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                               chatRoomId: chatRoomId,
                               partnerCd: partnerCd,
                               partnerId: partnerId,
+                              partnerUserNm: partnerUserNm,
                             ),
                           ),
                         );

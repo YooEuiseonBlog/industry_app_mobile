@@ -15,6 +15,7 @@ class ChatScreen extends StatefulWidget {
   final String? partnerNm;
   final int partnerId;
   final String? userNm;
+  final String? partnerUserNm;
 
   const ChatScreen({
     super.key,
@@ -23,6 +24,7 @@ class ChatScreen extends StatefulWidget {
     this.partnerNm,
     required this.partnerId,
     this.userNm,
+    this.partnerUserNm,
   });
 
   @override
@@ -146,11 +148,12 @@ class _ChatScreenState extends State<ChatScreen> {
     final myId = context.read<UserProvider>().state.userId;
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: const MobileAppBar(
-        title: '채팅',
+      appBar: MobileAppBar(
+        title: widget.partnerUserNm,
         showBasket: false,
         showNotification: false,
         showSearch: false,
+        showChat: false,
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(
