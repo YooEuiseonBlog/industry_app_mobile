@@ -7,8 +7,10 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool showNotification;
   final bool showBasket;
   final bool showChat;
+  final bool showClose;
   final Widget? leading;
   final PreferredSizeWidget? bottom;
+  final VoidCallback? onClose;
   final bool isHome;
   const MobileAppBar({
     super.key,
@@ -17,9 +19,11 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showSearch = false,
     this.showBasket = false,
     this.showNotification = true,
+    this.showClose = false,
     this.leading,
     this.isHome = false,
     this.showChat = true,
+    this.onClose,
   });
 
   Widget get _titleWidget {
@@ -128,6 +132,12 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
               );
             },
           ),
+        if (showClose)
+          ActionButton(
+            icon: Icons.close,
+            color: Colors.redAccent,
+            onPressed: onClose ?? () {},
+          ),
       ],
       bottom: bottom,
     );
@@ -144,12 +154,14 @@ class ActionButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onPressed;
   final int badgeCnt;
+  final Color? color;
 
   // const 제거, super(key: key) 추가
   const ActionButton({
     super.key,
     required this.icon,
     required this.onPressed,
+    this.color,
     this.badgeCnt = 0,
   });
 
@@ -162,7 +174,7 @@ class ActionButton extends StatelessWidget {
         width: 40,
         height: 40,
         child: Center(
-          child: Icon(icon, color: Colors.black87, size: 24),
+          child: Icon(icon, color: color ?? Colors.black87, size: 24),
         ),
       ),
     );
