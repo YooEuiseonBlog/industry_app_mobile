@@ -36,6 +36,15 @@ class ChatService {
     }
   }
 
+  Future<void> deleteChatRoom({required int chatRoomId}) async {
+    try {
+      await _client.dio.delete('/mobile/idst/chat/$chatRoomId');
+    } on DioException catch (e) {
+      debugPrint('deleteChatRoom err: $e');
+      rethrow;
+    }
+  }
+
   Future<List<Map<String, dynamic>>> selectChatPartnerList() async {
     try {
       final resp =
