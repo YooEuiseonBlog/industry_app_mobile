@@ -54,6 +54,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_launcher_icons: "^0.10.0"
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -73,9 +74,9 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
+  assets:
+    - assets/icons/ # 런처 아이콘 원본 포함
+    - assets/images/ # 앱 내부에서 사용할 이미지 폴더
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
@@ -102,3 +103,9 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages
+flutter_icons:
+  android: true # Android 아이콘 생성 켜기
+  ios: false # iOS는 사용 안 하면 꺼두기
+  image_path: "assets/icons/app_icon.png"
+  # adaptive_icon_background: "#0CC377"
+  # adaptive_icon_foreground: "assets/icons/app_logo_v1.png"
