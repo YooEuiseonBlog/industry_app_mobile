@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/formatter/formats.dart';
 import 'package:industry_app_mobile/provider/user_provider.dart';
 import 'package:industry_app_mobile/service/chat_service.dart';
 import 'package:industry_app_mobile/service/chat_socket_service.dart';
@@ -174,14 +175,14 @@ class _ChatScreenState extends State<ChatScreen> {
                       itemBuilder: (context, idx) {
                         final msg = _messages[idx];
                         final content = msg['content'] as String?;
-                        final writeDate = msg['writeDate'] as String? ?? '';
+                        final regDate = msg['regDate'] as String? ?? '';
                         final isMe = myId == msg['userId'] as int?;
                         final readYn = msg['readYn'] as String? ?? 'N';
 
                         return _buildBubble(
                           content ?? '내용 없음',
                           isMe,
-                          writeDate,
+                          regDate,
                           readYn: readYn,
                         );
                       },
@@ -236,7 +237,7 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _buildBubble(String text, bool isMe, String time, {String? readYn}) {
+  Widget _buildBubble(String text, bool isMe, String date, {String? readYn}) {
     return Row(
       mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
       children: [
@@ -273,7 +274,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                 const SizedBox(width: 5),
                 Text(
-                  time,
+                  formatYyyyMMdd(date, '-'),
                   style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
               ],
