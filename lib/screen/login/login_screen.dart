@@ -135,38 +135,27 @@ class _LoginScreenState extends State<LoginScreen> {
           showExitConfirmDialog(context, onExit: _onExit, onOff: true),
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        backgroundColor: mainColor,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         body: SafeArea(
           child: Column(
             children: [
               // 상단 로고 및 텍스트
-              const Expanded(
+              Expanded(
                 flex: 2,
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Padding(
-                    padding: EdgeInsets.only(
+                    padding: const EdgeInsets.only(
                       left: 10,
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '애뜰로(유통사)',
-                          style: TextStyle(
-                            fontSize: 36,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        SizedBox(height: 8),
-                        Text(
-                          '팁스밸리에 오신 것을 환영합니다.',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.white,
-                          ),
+                        Image.asset(
+                          'assets/icons/app_logo_alpha3.png',
+                          width: 180, // 원하시는 크기로 조정
+                          fit: BoxFit.contain,
                         ),
                       ],
                     ),

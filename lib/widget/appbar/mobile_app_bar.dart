@@ -40,10 +40,10 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
         return title;
       }
     } else {
-      return const Text(
-        '애뜰로',
-        style: TextStyle(
-            color: Colors.green, fontSize: 20, fontWeight: FontWeight.w900),
+      return Image.asset(
+        'assets/icons/app_logo_alpha2.png',
+        width: 100, // 원하시는 크기로 조정
+        fit: BoxFit.contain,
       );
     }
   }

@@ -22,6 +22,7 @@ class MyHttpOverrides extends HttpOverrides {
 Future<void> main() async {
   // Flutter 엔진 초기화
   WidgetsFlutterBinding.ensureInitialized();
+
   HttpOverrides.global = MyHttpOverrides();
   Widget firstPage = const LoginScreen();
 
@@ -53,6 +54,7 @@ class NoGlowScrollBehavior extends ScrollBehavior {
 }
 
 class MainApp extends StatelessWidget {
+  final Color aetteulloGreen = const Color(0xFF0DA45F);
   final Widget homePage;
   const MainApp({
     super.key,
@@ -86,6 +88,11 @@ class MainApp extends StatelessWidget {
         ],
         themeMode: ThemeMode.light, // 다크모드 무시
         theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: aetteulloGreen,
+            primary: aetteulloGreen,
+            // ... 기타 색들
+          ),
           scaffoldBackgroundColor: Colors.white,
           // ----------------------------------------------------
           // 1) ExpansionTile 기본 Divider를 투명으로 (상단·하단 경계선)
