@@ -244,9 +244,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const MobileAppBar(
-        showBasket: false,
-      ),
+      appBar: const MobileAppBar(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
           horizontal: 16,
