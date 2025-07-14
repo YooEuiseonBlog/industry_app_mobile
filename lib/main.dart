@@ -1,14 +1,24 @@
 import 'dart:io';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:industry_app_mobile/firebase_options.dart';
 import 'package:industry_app_mobile/observer/route_observer.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
 import 'package:industry_app_mobile/provider/user_provider.dart';
 import 'package:industry_app_mobile/screen/home/home_screen.dart';
 import 'package:industry_app_mobile/screen/login/login_screen.dart';
 import 'package:industry_app_mobile/screen/mypage/my_page_screen.dart';
+import 'package:industry_app_mobile/service/notification/notification_service.dart';
 import 'package:provider/provider.dart';
+
+// 백그라운드 메시지 핸들러
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  print('백그라운드 메시지 수신: ${message.messageId}');
+}
 
 class MyHttpOverrides extends HttpOverrides {
   @override
@@ -23,7 +33,48 @@ Future<void> main() async {
   // Flutter 엔진 초기화
   WidgetsFlutterBinding.ensureInitialized();
 
+  // HTTP override
   HttpOverrides.global = MyHttpOverrides();
+
+  // 1) Firebase 초기화
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // 2) 백그라운드 메시지 핸들러 등록
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+  // 3) iOS/Android 푸시 권한 요청
+  await FirebaseMessaging.instance.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+
+  // 4) 로컬 노티피케이션 초기화
+  await NotificationService.instance.init();
+
+  // 5) 포그라운드 메시지 수신 시 로컬 알림 띄우기
+  FirebaseMessaging.onMessage.listen((RemoteMessage msg) {
+    final notif = msg.notification;
+    if (notif != null) {
+      // ✅ 수정된 호출 (모두 named parameter)
+      NotificationService.instance.show(
+        id: notif.hashCode,
+        title: notif.title ?? '',
+        body: notif.body ?? '',
+        payload: msg.data['payload'],
+      );
+    }
+  });
+
+  // 6) 앱 종료 상태에서 알림 클릭 시 처리
+  FirebaseMessaging.instance.getInitialMessage().then((msg) {
+    if (msg != null) {
+      print('🛠 앱 킬 상태 알림 클릭: ${msg.notification?.title}');
+      // TODO: Navigator.pushNamed(context, '/someRoute', arguments: msg.data);
+    }
+  });
+
+  // 첫 진입 화면 설정 (로그인 또는 홈)
   Widget firstPage = const LoginScreen();
 
   runApp(
