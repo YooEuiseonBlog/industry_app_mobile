@@ -1,4 +1,3 @@
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 // 앱 전역에서 쓰는 채널 정보
@@ -79,15 +78,5 @@ class NotificationService {
       ),
       payload: payload,
     );
-  }
-
-  // FCM 디바이스 토큰을 가져옵니다.
-  Future<String?> getFcmToken() async {
-    return await FirebaseMessaging.instance.getToken();
-  }
-
-  // 토큰이 갱신될 때마다 발행하는 스트림을 제공합니다.
-  Stream<String> get onTokenRefresh {
-    return FirebaseMessaging.instance.onTokenRefresh;
   }
 }

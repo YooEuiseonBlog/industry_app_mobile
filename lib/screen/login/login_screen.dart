@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/constants/constants.dart';
 import 'package:industry_app_mobile/screen/home/home_screen.dart';
@@ -18,7 +19,9 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   bool isAutoLogin = false; // 자동 로그인 체크박스 상태
   bool isPasswordObscured = true; // 비밀번호 감추기 상태
-  final FcmApiService _fcmApiService = FcmApiService();
+  final FcmService _fcmService = FcmService();
+  final FirebaseMessaging _firebaseMessagingInstance =
+      FirebaseMessaging.instance;
   final TextEditingController idController = TextEditingController();
   final TextEditingController pwdController = TextEditingController();
 
@@ -73,6 +76,35 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       }
 
+      // (1) FCM 토큰과 디바이스 ID 가져오기
+      final did = await DeviceUtils.getDeviceId();
+      final fcmToken = await _firebaseMessagingInstance.getToken();
+
+      // (2) 서버에 바인딩 요청
+      if (did != null && fcmToken != null) {
+        try {
+          print('✅ FCM 토큰 바인딩 완료: $fcmToken');
+        } catch (e) {
+          print('✅ FCM 토큰 바인딩 완료: $fcmToken');
+        }
+      }
+
+      // (3) 토큰 갱신 시에도 자동으로 바인딩
+      _firebaseMessagingInstance.onTokenRefresh.listen((newToken) async {
+        final cdid = await DeviceUtils.getDeviceId();
+        if (cdid != null) {
+          try {
+            await _fcmService.bindUserToDevice(
+              deviceId: cdid,
+              token: newToken,
+            );
+            print('🔄 FCM 토큰 갱신 바인딩 완료: $newToken');
+          } catch (e) {
+            print('❌ FCM 토큰 갱신 바인딩 실패: $e');
+          }
+        }
+      });
+
       // 5) 홈 화면으로 이동
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(
@@ -111,7 +143,7 @@ class _LoginScreenState extends State<LoginScreen> {
     print('앱 종료 전 작업 수행');
     try {
       final deviceId = await DeviceUtils.getDeviceId();
-      await _fcmApiService.unbindUserFromDevice(deviceId: deviceId!);
+      await _fcmService.unbindUserFromDevice(deviceId: deviceId!);
     } on Exception catch (e) {
       // API 호출 실패하더라도 예외를 무시하고 종료합니다.
       print('앱 종료 전 API 호출 실패: $e');
