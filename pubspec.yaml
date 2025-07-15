@@ -73,9 +73,10 @@ flutter_icons:
   image_path: "assets/icons/app_logo_alpha1.png"
   # adaptive_icon_background: "#0CC377" # flat green
   # adaptive_icon_background: "#ffffff" # white
-  # adaptive_icon_background: "#FF8D3B" # orange
-  adaptive_icon_background: "#0DA45F" # deep green
-  adaptive_icon_foreground: "assets/icons/app_logo_alpha3.png"
+  adaptive_icon_background: "#FF8D3B" # orange
+  # adaptive_icon_background: "#0DA45F" # deep green
+  # adaptive_icon_foreground: "assets/icons/app_logo_alpha3.png"
+  adaptive_icon_foreground: "assets/icons/app_logo_alpha4.png"
 
 # The following section is specific to Flutter packages.
 flutter:

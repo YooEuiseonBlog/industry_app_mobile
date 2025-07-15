@@ -8,7 +8,7 @@ class FcmService {
   FcmService({DioCookieClient? dioClient})
       : _client = dioClient ?? DioCookieClient();
 
-  void insertFcmToken({
+  void upsertFcmToken({
     required String deviceId,
     required String fcmToken,
   }) async {

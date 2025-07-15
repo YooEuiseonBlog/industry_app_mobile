@@ -83,6 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
       // (2) 서버에 바인딩 요청
       if (did != null && fcmToken != null) {
         try {
+          _fcmService.upsertFcmToken(deviceId: did, fcmToken: fcmToken);
           print('✅ FCM 토큰 바인딩 완료: $fcmToken');
         } catch (e) {
           print('✅ FCM 토큰 바인딩 완료: $fcmToken');
@@ -94,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
         final cdid = await DeviceUtils.getDeviceId();
         if (cdid != null) {
           try {
-            _fcmService.insertFcmToken(
+            _fcmService.upsertFcmToken(
               deviceId: cdid,
               fcmToken: newToken,
             );
