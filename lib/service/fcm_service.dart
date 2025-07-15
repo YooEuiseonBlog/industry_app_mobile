@@ -16,6 +16,7 @@ class FcmService {
       await _client.dio.post('/fcm', data: <String, dynamic>{
         'deviceId': deviceId,
         'fcmToken': fcmToken,
+        'appType': 'CLIENT',
       });
     } on DioException catch (e) {
       debugPrint('dio ex: $e');
