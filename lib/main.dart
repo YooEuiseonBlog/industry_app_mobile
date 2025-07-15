@@ -14,10 +14,13 @@ import 'package:industry_app_mobile/screen/mypage/my_page_screen.dart';
 import 'package:industry_app_mobile/service/notification/notification_service.dart';
 import 'package:provider/provider.dart';
 
-// 백그라운드 메시지 핸들러
+@pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  print('백그라운드 메시지 수신: ${message.messageId}');
+  // 이 Isolate에서도 Firebase 초기화 필요
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  print('백그라운드 메시지: ${message.messageId}');
 }
 
 class MyHttpOverrides extends HttpOverrides {

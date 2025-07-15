@@ -7,6 +7,8 @@ import 'package:industry_app_mobile/screen/mypage/refund/refund_bank_account_scr
 import 'package:industry_app_mobile/screen/mypage/user/user_info_screen.dart';
 import 'package:industry_app_mobile/service/common_service.dart';
 import 'package:industry_app_mobile/service/dio_service.dart';
+import 'package:industry_app_mobile/service/fcm_service.dart';
+import 'package:industry_app_mobile/utils/device_utils.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 
@@ -21,6 +23,7 @@ class MyPageScreen extends StatefulWidget {
 
 class _MyPageScreenState extends State<MyPageScreen> {
   final CommonService _commonService = CommonService();
+  final FcmService _fcmService = FcmService();
 
   Future<void> _submitLogout() async {
     // 1) 로그아웃 확인 다이얼로그
@@ -53,6 +56,10 @@ class _MyPageScreenState extends State<MyPageScreen> {
     // 2) “확인” 선택 시에만 실제 로그아웃 실행
     if (shouldLogout == true) {
       await DioCookieClient().logout();
+      final did = await DeviceUtils.getDeviceId();
+      if (did != null) {
+        _fcmService.deleteFcmToken(deviceId: did);
+      }
 
       if (mounted) {
         Navigator.of(context).pushAndRemoveUntil(

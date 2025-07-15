@@ -94,9 +94,9 @@ class _LoginScreenState extends State<LoginScreen> {
         final cdid = await DeviceUtils.getDeviceId();
         if (cdid != null) {
           try {
-            await _fcmService.bindUserToDevice(
+            _fcmService.insertFcmToken(
               deviceId: cdid,
-              token: newToken,
+              fcmToken: newToken,
             );
             print('🔄 FCM 토큰 갱신 바인딩 완료: $newToken');
           } catch (e) {
@@ -143,7 +143,7 @@ class _LoginScreenState extends State<LoginScreen> {
     print('앱 종료 전 작업 수행');
     try {
       final deviceId = await DeviceUtils.getDeviceId();
-      await _fcmService.unbindUserFromDevice(deviceId: deviceId!);
+      _fcmService.deleteFcmToken(deviceId: deviceId!);
     } on Exception catch (e) {
       // API 호출 실패하더라도 예외를 무시하고 종료합니다.
       print('앱 종료 전 API 호출 실패: $e');
