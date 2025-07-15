@@ -11,7 +11,7 @@ import 'package:industry_app_mobile/provider/user_provider.dart';
 import 'package:industry_app_mobile/screen/home/home_screen.dart';
 import 'package:industry_app_mobile/screen/login/login_screen.dart';
 import 'package:industry_app_mobile/screen/mypage/my_page_screen.dart';
-import 'package:industry_app_mobile/service/notification/notification_service.dart';
+import 'package:industry_app_mobile/service/notification_service.dart';
 import 'package:provider/provider.dart';
 
 @pragma('vm:entry-point')
