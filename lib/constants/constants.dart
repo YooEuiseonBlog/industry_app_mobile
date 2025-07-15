@@ -13,5 +13,5 @@ const String API_BASE_URL = "$BASE_URL/api";
 String WS_SCHEME = API_BASE_URL.replaceFirst('https', 'wss');
 String WS_URL = "$WS_SCHEME/ws"; // ⇒ "ws://10.0.2.2:8080/ws"
 
-const String AUTO_LOGIN = 'AUTO_LOGIN_DEV';
-const String SESSION_TOKEN = 'SESSION_TOKEN_DEV';
+const String AUTO_LOGIN = 'AUTO_LOGIN_IDST';
+const String SESSION_TOKEN = 'SESSION_TOKEN_IDST';
