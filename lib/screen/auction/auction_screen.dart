@@ -322,15 +322,17 @@ class _AuctionModalState extends State<AuctionModal> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      '경매 구매처',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                    const SizedBox(
+                      width: 80,
+                      child: Text(
+                        '경매 구매처',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                    SizedBox(
-                      width: 300,
+                    Flexible(
                       child: _buildModalDropdown(),
                     ),
                   ],
@@ -339,15 +341,17 @@ class _AuctionModalState extends State<AuctionModal> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      '구매처명',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                    const SizedBox(
+                      width: 80,
+                      child: Text(
+                        '구매처명',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                    SizedBox(
-                      width: 300,
+                    Flexible(
                       child: CustomTextField(
                         hintText: '구매처명',
                         controller: _vPtnrNmCtrl,
@@ -360,15 +364,17 @@ class _AuctionModalState extends State<AuctionModal> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      '구매 금액',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                    const SizedBox(
+                      width: 80,
+                      child: Text(
+                        '구매 금액',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                    SizedBox(
-                      width: 300,
+                    Flexible(
                       child: CustomTextField(
                         hintText: '구매 금액',
                         controller: _amntCtrl,
@@ -385,15 +391,17 @@ class _AuctionModalState extends State<AuctionModal> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      '구매 수량',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                    const SizedBox(
+                      width: 80,
+                      child: Text(
+                        '구매 수량',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                    SizedBox(
-                      width: 300,
+                    Flexible(
                       child: CustomTextField(
                         hintText: '구매 수량',
                         controller: _qtyCtrl,
