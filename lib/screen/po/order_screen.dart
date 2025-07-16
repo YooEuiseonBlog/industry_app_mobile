@@ -511,53 +511,59 @@ class _FilterModalState extends State<FilterModal> {
                   child: TabBarView(
                     children: [
                       // 1) 업체명
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CustomTextField(
-                            controller: _idstNmCtrl,
-                            onChanged: (_) => setState(() {}),
-                            // onSubmitted: (_) async {
-                            //   await _addRecentKeyword();
-                            //   setState(() {
-                            //     Navigator.of(context).pop({
-                            //       'industNm': _idstNmCtrl.text.trim(),
-                            //       'categories': categories,
-                            //       'priceRange': range,
-                            //       'supplyTypes': supplyTypes, // ② 클릭된 필터 타입도 반환
-                            //     });
-                            //     _idstNmCtrl.clear();
-                            //   });
-                            // },
-                            onRefresh: () {
-                              setState(() {
-                                _idstNmCtrl.clear();
-                              });
-                            },
-                          ),
-                          Expanded(
-                              child: ListView.builder(
-                            itemCount: _filteredRecentSearches.length,
-                            itemBuilder: (context, idx) {
-                              final sKwd = _filteredRecentSearches[idx];
-                              return ListTile(
-                                onTap: () {
-                                  setState(() {
-                                    _idstNmCtrl.text = sKwd;
-                                  });
-                                },
-                                title: Text(sKwd),
-                                trailing: GestureDetector(
-                                  onTap: () => _removeRecentKeyword(sKwd),
-                                  child: const Icon(
-                                    Icons.close,
-                                    color: Colors.red,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 16,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CustomTextField(
+                              controller: _idstNmCtrl,
+                              onChanged: (_) => setState(() {}),
+                              // onSubmitted: (_) async {
+                              //   await _addRecentKeyword();
+                              //   setState(() {
+                              //     Navigator.of(context).pop({
+                              //       'industNm': _idstNmCtrl.text.trim(),
+                              //       'categories': categories,
+                              //       'priceRange': range,
+                              //       'supplyTypes': supplyTypes, // ② 클릭된 필터 타입도 반환
+                              //     });
+                              //     _idstNmCtrl.clear();
+                              //   });
+                              // },
+                              onRefresh: () {
+                                setState(() {
+                                  _idstNmCtrl.clear();
+                                });
+                              },
+                            ),
+                            Expanded(
+                                child: ListView.builder(
+                              itemCount: _filteredRecentSearches.length,
+                              itemBuilder: (context, idx) {
+                                final sKwd = _filteredRecentSearches[idx];
+                                return ListTile(
+                                  onTap: () {
+                                    setState(() {
+                                      _idstNmCtrl.text = sKwd;
+                                    });
+                                  },
+                                  title: Text(sKwd),
+                                  trailing: GestureDetector(
+                                    onTap: () => _removeRecentKeyword(sKwd),
+                                    child: const Icon(
+                                      Icons.close,
+                                      color: Colors.red,
+                                    ),
                                   ),
-                                ),
-                              );
-                            },
-                          )),
-                        ],
+                                );
+                              },
+                            )),
+                          ],
+                        ),
                       ),
 
                       // 2) 업체 구분, 카테고리 탭
