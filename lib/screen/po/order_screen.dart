@@ -126,7 +126,8 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
       _isLoading = true;
     });
     try {
-      var items = await _poService.getPoItemList(
+      var items = await _poService.selectPoItemList(
+        industNm: _selectedIndustNms.isEmpty ? null : _selectedIndustNms.first,
         supplyTypes: _selectedSupplyTypes.isEmpty ? null : _selectedSupplyTypes,
         mainCategories:
             _selectedCategories.isEmpty ? null : _selectedCategories,

@@ -37,7 +37,7 @@ class PoService {
   }
 
   /// industCd에 해당하는 PO 아이템 리스트를 필터와 함께 가져옵니다.
-  Future<List<Map<String, dynamic>>> getPoItemList({
+  Future<List<Map<String, dynamic>>> selectPoItemList({
     String? industNm,
     List<String>? supplyTypes,
     List<String>? mainCategories,
