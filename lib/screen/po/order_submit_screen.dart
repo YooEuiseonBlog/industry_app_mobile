@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/formatter/formats.dart';
 import 'package:industry_app_mobile/model/address_models.dart';
+import 'package:industry_app_mobile/provider/user_provider.dart';
 import 'package:industry_app_mobile/screen/mypage/industry/search_addr_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_list_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_success_screen.dart';
@@ -12,6 +13,7 @@ import 'package:industry_app_mobile/widget/input/input_field.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 import 'package:industry_app_mobile/widget/section/expandable_section.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 class OrderSubmitScreen extends StatefulWidget {
   final List<Map<String, dynamic>> poItems;
@@ -49,8 +51,17 @@ class _OrderSubmitScreenState extends State<OrderSubmitScreen> {
     super.initState();
     _poItems = widget.poItems;
     // 포커스 변화마다 rebuild 하도록
-    _memoFocusNode.addListener(() => setState(() {}));
-    _addrDtlFocusNode.addListener(() => setState(() {}));
+    // _memoFocusNode.addListener(() => setState(() {}));
+    // _addrDtlFocusNode.addListener(() => setState(() {}));
+
+    final user = context.read<UserProvider>().state;
+    _zipCdController.text = user.zipCd;
+    _addrController.text = user.addr;
+    _addrDtlController.text = user.addrDtl;
+
+    final now = DateTime.now();
+    _selectedDate = now;
+    _dateController.text = DateFormat('yyyy-MM-dd').format(now);
   }
 
   @override
