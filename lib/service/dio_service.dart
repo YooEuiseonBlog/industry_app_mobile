@@ -44,6 +44,10 @@ class DioCookieClient {
   late final Dio dio;
   late final CookieJar cookieJar;
 
+  Dio get client => dio;
+
+  static Dio get http => _instance.dio;
+
   /// [login] 메서드는 사용자 이름과 비밀번호를 이용해 서버로 로그인 요청을 보냅니다.
   ///
   /// - 로그인 성공 시, [debugPrint]를 통해 상태 코드를 출력합니다.

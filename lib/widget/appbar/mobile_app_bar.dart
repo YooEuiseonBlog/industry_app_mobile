@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/screen/chat/chat_room_screen.dart';
+import 'package:industry_app_mobile/screen/notice/notice_screen.dart';
 
 class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
   final dynamic title;
@@ -105,12 +106,13 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
           ActionButton(
             icon: Icons.notifications_none,
             onPressed: () {
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(
-              //     builder: (_) => const NotificationScreen(),
-              //   ),
-              // );
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NoticeScreen(),
+                  settings: const RouteSettings(name: 'notification'),
+                ),
+              );
             },
             badgeCnt: notificationCount,
           ),
