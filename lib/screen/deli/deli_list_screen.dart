@@ -69,12 +69,6 @@ class _DeliListScreenState extends State<DeliListScreen> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && context.read<AppStateProvider>().state.navIndex != 3) {
-        context.read<AppStateProvider>().setNavIndex(3);
-      }
-    });
-
     return Scaffold(
       appBar: const MobileAppBar(
         title: '배송 관리',

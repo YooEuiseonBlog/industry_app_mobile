@@ -8,6 +8,7 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool showBasket;
   final bool showChat;
   final bool showClose;
+  final bool showMyPage;
   final Widget? leading;
   final PreferredSizeWidget? bottom;
   final VoidCallback? onClose;
@@ -22,7 +23,8 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showClose = false,
     this.leading,
     this.isHome = false,
-    this.showChat = true,
+    this.showChat = false,
+    this.showMyPage = true,
     this.onClose,
   });
 
@@ -88,6 +90,14 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
               //     builder: (_) => const SearchScreen(),
               //   ),
               // );
+            },
+          ),
+        if (showMyPage)
+          // ignore: prefer_const_constructors
+          ActionButton(
+            icon: Icons.person_2_outlined,
+            onPressed: () {
+              Navigator.pushNamed(context, '/mypage');
             },
           ),
         if (showNotification)
