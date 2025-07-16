@@ -24,6 +24,12 @@ class CustomTextField extends StatelessWidget {
   /// Keyboard type.
   final TextInputType? keyboardType;
 
+  final ValueChanged<String>? onChanged;
+
+  final ValueChanged<String>? onSubmitted;
+
+  final VoidCallback? onRefresh;
+
   const CustomTextField({
     super.key,
     required this.controller,
@@ -32,6 +38,9 @@ class CustomTextField extends StatelessWidget {
     this.enabled,
     this.inputFormatters,
     this.keyboardType,
+    this.onChanged,
+    this.onSubmitted,
+    this.onRefresh,
   });
 
   @override
@@ -48,6 +57,8 @@ class CustomTextField extends StatelessWidget {
         controller: controller,
         focusNode: focusNode,
         enabled: enabled,
+        onSubmitted: onSubmitted,
+        onChanged: onChanged,
         inputFormatters: inputFormatters,
         keyboardType: keyboardType,
         textAlignVertical: TextAlignVertical.center,
@@ -56,6 +67,12 @@ class CustomTextField extends StatelessWidget {
           border: InputBorder.none,
           isDense: true,
           contentPadding: EdgeInsets.zero,
+          suffixIcon: (onRefresh != null && controller.text.trim().isNotEmpty)
+              ? GestureDetector(
+                  onTap: onRefresh,
+                  child: const Icon(Icons.refresh, size: 20),
+                )
+              : null,
         ),
       ),
     );

@@ -38,6 +38,7 @@ class PoService {
 
   /// industCd에 해당하는 PO 아이템 리스트를 필터와 함께 가져옵니다.
   Future<List<Map<String, dynamic>>> getPoItemList({
+    String? industNm,
     List<String>? supplyTypes,
     List<String>? mainCategories,
     double? minPrice,
@@ -45,6 +46,7 @@ class PoService {
   }) async {
     try {
       final query = <String, dynamic>{
+        if (industNm != null && industNm.isNotEmpty) 'industNm': industNm,
         if (supplyTypes != null && supplyTypes.isNotEmpty)
           'supplyTypes': supplyTypes,
         if (mainCategories != null && mainCategories.isNotEmpty)

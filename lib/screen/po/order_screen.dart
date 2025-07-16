@@ -7,8 +7,10 @@ import 'package:industry_app_mobile/screen/po/order_submit_screen.dart';
 import 'package:industry_app_mobile/service/po_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/card/item_control_card.dart';
+import 'package:industry_app_mobile/widget/input/custom_text_field.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class OrderScreen extends StatefulWidget {
   const OrderScreen({super.key});
@@ -30,6 +32,7 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
   List<Map<String, dynamic>> _items = [];
   List<String> _selectedCategories = [];
   List<String> _selectedSupplyTypes = [];
+  List<String> _selectedIndustNms = [];
 
   List<Map<String, dynamic>> get selectedItems =>
       _items.where((item) => item['selected'] == true).toList();
@@ -154,11 +157,13 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
   }
 
   void _onFiltersUpdated({
+    required String industNm,
     required List<String> categories,
     required RangeValues priceRange,
     required List<String> supplyTypes,
   }) {
     setState(() {
+      _selectedIndustNms = [industNm];
       _selectedCategories = categories;
       _selectedPriceRange = priceRange;
       _selectedSupplyTypes = supplyTypes;
@@ -189,6 +194,7 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
       });
     } else {
       setState(() {
+        _selectedIndustNms.remove(label);
         _selectedCategories.remove(label);
         _selectedSupplyTypes.remove(label);
       });
@@ -201,7 +207,7 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => FilterModalContent(
+      builder: (_) => FilterModal(
         initialCategories: _selectedCategories,
         initialPriceRange: _selectedPriceRange,
         priceMin: _priceRangeMinValue,
@@ -210,6 +216,7 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
     );
     if (result != null) {
       _onFiltersUpdated(
+        industNm: result['industNm'] as String,
         categories: List<String>.from(result['categories'] as List),
         priceRange: result['priceRange'] as RangeValues,
         supplyTypes: List<String>.from(result['supplyTypes'] as List),
@@ -223,6 +230,7 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
     final display = [
       ..._selectedCategories,
       ..._selectedSupplyTypes,
+      ..._selectedIndustNms,
     ];
     if (_selectedPriceRange.start > _priceRangeMinValue ||
         _selectedPriceRange.end < _priceRangeMaxValue) {
@@ -340,13 +348,13 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
   }
 }
 
-class FilterModalContent extends StatefulWidget {
+class FilterModal extends StatefulWidget {
   final List<String> initialCategories;
   final RangeValues initialPriceRange;
   final double priceMin;
   final double priceMax;
 
-  const FilterModalContent({
+  const FilterModal({
     super.key,
     required this.initialCategories,
     required this.initialPriceRange,
@@ -355,19 +363,23 @@ class FilterModalContent extends StatefulWidget {
   });
 
   @override
-  State<FilterModalContent> createState() => _FilterModalContentState();
+  State<FilterModal> createState() => _FilterModalState();
 }
 
-class _FilterModalContentState extends State<FilterModalContent> {
+class _FilterModalState extends State<FilterModal> {
   static const Color flatGreen = Color(0xFF00B14F);
+  static const _prefsKey = 'order_recent_idst_nm_searches';
 
   // ① 필터 칩 레이블 상수로 추출
   static const String filterEstimateLabel = '견적';
   static const String filterNormalLabel = '일반';
 
+  final TextEditingController _idstNmCtrl = TextEditingController();
+  bool _isLoading = false;
+
+  late List<String> _recentSearches;
   late List<String> categories;
   late RangeValues range;
-  // ① 새로 추가된: 계약/가상/공개 필터 상태 관리
   late List<String> supplyTypes;
 
   @override
@@ -376,6 +388,66 @@ class _FilterModalContentState extends State<FilterModalContent> {
     categories = List.from(widget.initialCategories);
     range = widget.initialPriceRange;
     supplyTypes = []; // 'contract', 'virtual', 'open' 중 선택된 값들
+
+    // SharedPreferences에서 최근 검색어 로드
+    SharedPreferences.getInstance().then(
+      (prefs) {
+        setState(() {
+          _recentSearches =
+              prefs.getStringList(_prefsKey)?.toList() ?? <String>[];
+        });
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _idstNmCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addRecentKeyword() async {
+    final keyword = _idstNmCtrl.text.trim();
+
+    if (keyword.isEmpty || _isLoading) return;
+
+    setState(() => _isLoading = true);
+
+    try {
+      // 이미 리스트에 있으면 추가하지 않고 종료
+      if (_recentSearches.contains(keyword)) return;
+
+      // 앞에 삽입
+      _recentSearches.insert(0, keyword);
+
+      // 최대 5개까지만 유지
+      if (_recentSearches.length > 5) {
+        _recentSearches = _recentSearches.sublist(0, 5);
+      }
+
+      // SharedPreferences에 저장
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_prefsKey, _recentSearches);
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _removeRecentKeyword(String keyword) async {
+    setState(() {
+      _recentSearches.remove(keyword);
+    });
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_prefsKey, _recentSearches);
+  }
+
+  List<String> get _filteredRecentSearches {
+    final query = _idstNmCtrl.text.trim().toLowerCase();
+    if (query.isEmpty) return _recentSearches;
+    return _recentSearches
+        .where((kw) => kw.toLowerCase().contains(query))
+        .toList();
   }
 
   @override
@@ -392,7 +464,7 @@ class _FilterModalContentState extends State<FilterModalContent> {
         child: Container(
           color: Colors.white,
           child: DefaultTabController(
-            length: 2,
+            length: 3,
             child: Column(
               children: [
                 // ───────── 헤더 ─────────
@@ -402,11 +474,14 @@ class _FilterModalContentState extends State<FilterModalContent> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(
                     children: [
-                      const Text('필터',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18)),
+                      const Text(
+                        '필터',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                        ),
+                      ),
                       const Spacer(),
                       IconButton(
                         icon: const Icon(Icons.close, color: Colors.white),
@@ -424,7 +499,8 @@ class _FilterModalContentState extends State<FilterModalContent> {
                   labelColor: flatGreen,
                   unselectedLabelColor: Colors.grey,
                   tabs: [
-                    Tab(text: '업체 & 카테고리'),
+                    Tab(text: '업체명'),
+                    Tab(text: '카테고리'),
                     Tab(text: '가격'),
                   ],
                 ),
@@ -434,7 +510,57 @@ class _FilterModalContentState extends State<FilterModalContent> {
                 Expanded(
                   child: TabBarView(
                     children: [
-                      // 첫 번째 탭: 계약/가상/공개 + 카테고리 + 가격
+                      // 1) 업체명
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CustomTextField(
+                            controller: _idstNmCtrl,
+                            onChanged: (_) => setState(() {}),
+                            // onSubmitted: (_) async {
+                            //   await _addRecentKeyword();
+                            //   setState(() {
+                            //     Navigator.of(context).pop({
+                            //       'industNm': _idstNmCtrl.text.trim(),
+                            //       'categories': categories,
+                            //       'priceRange': range,
+                            //       'supplyTypes': supplyTypes, // ② 클릭된 필터 타입도 반환
+                            //     });
+                            //     _idstNmCtrl.clear();
+                            //   });
+                            // },
+                            onRefresh: () {
+                              setState(() {
+                                _idstNmCtrl.clear();
+                              });
+                            },
+                          ),
+                          Expanded(
+                              child: ListView.builder(
+                            itemCount: _filteredRecentSearches.length,
+                            itemBuilder: (context, idx) {
+                              final sKwd = _filteredRecentSearches[idx];
+                              return ListTile(
+                                onTap: () {
+                                  setState(() {
+                                    _idstNmCtrl.text = sKwd;
+                                  });
+                                },
+                                title: Text(sKwd),
+                                trailing: GestureDetector(
+                                  onTap: () => _removeRecentKeyword(sKwd),
+                                  child: const Icon(
+                                    Icons.close,
+                                    color: Colors.red,
+                                  ),
+                                ),
+                              );
+                            },
+                          )),
+                        ],
+                      ),
+
+                      // 2) 업체 구분, 카테고리 탭
                       SingleChildScrollView(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -443,9 +569,9 @@ class _FilterModalContentState extends State<FilterModalContent> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // 1) 계약/가상/공개 필터칩
+                            // ) 계약/가상/공개 필터칩
                             const Text(
-                              '업체 종류',
+                              '업체 구분',
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -516,7 +642,7 @@ class _FilterModalContentState extends State<FilterModalContent> {
                         ),
                       ),
 
-                      // ── 2) 가격 슬라이더
+                      // ── 3) 가격 슬라이더
                       Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 20),
@@ -559,11 +685,16 @@ class _FilterModalContentState extends State<FilterModalContent> {
                       foregroundColor: Colors.white,
                       minimumSize: const Size.fromHeight(48),
                     ),
-                    onPressed: () {
-                      Navigator.of(context).pop({
-                        'categories': categories,
-                        'priceRange': range,
-                        'supplyTypes': supplyTypes, // ② 클릭된 필터 타입도 반환
+                    onPressed: () async {
+                      await _addRecentKeyword();
+                      setState(() {
+                        Navigator.of(context).pop({
+                          'industNm': _idstNmCtrl.text.trim(),
+                          'categories': categories,
+                          'priceRange': range,
+                          'supplyTypes': supplyTypes, // ② 클릭된 필터 타입도 반환
+                        });
+                        _idstNmCtrl.clear();
                       });
                     },
                     child: const Text('적용',
