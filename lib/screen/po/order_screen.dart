@@ -31,7 +31,7 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
   final PoService _poService = PoService();
   List<Map<String, dynamic>> _items = [];
   List<String> _selectedCategories = [];
-  List<String> _selectedSupplyTypes = [];
+  List<Map<String, String>> _selectedSupplyTypes = [];
   List<String> _selectedIndustNms = [];
 
   List<Map<String, dynamic>> get selectedItems =>
@@ -128,7 +128,9 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
     try {
       var items = await _poService.selectPoItemList(
         industNm: _selectedIndustNms.isEmpty ? null : _selectedIndustNms.first,
-        supplyTypes: _selectedSupplyTypes.isEmpty ? null : _selectedSupplyTypes,
+        supplyTypes: _selectedSupplyTypes.isEmpty
+            ? null
+            : _selectedSupplyTypes.map((t) => t['key']!).toList(),
         mainCategories:
             _selectedCategories.isEmpty ? null : _selectedCategories,
         minPrice: _selectedPriceRange.start,
@@ -161,7 +163,7 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
     required String? industNm,
     required List<String> categories,
     required RangeValues priceRange,
-    required List<String> supplyTypes,
+    required List<Map<String, String>> supplyTypes,
   }) {
     setState(() {
       if (industNm != null && industNm.trim().isNotEmpty) {
@@ -199,7 +201,7 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
       setState(() {
         _selectedIndustNms.remove(label);
         _selectedCategories.remove(label);
-        _selectedSupplyTypes.remove(label);
+        _selectedSupplyTypes.removeWhere((m) => m['key'] == label);
       });
     }
     await _loadItems();
@@ -222,7 +224,7 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
         industNm: result['industNm'] as String?,
         categories: List<String>.from(result['categories'] as List),
         priceRange: result['priceRange'] as RangeValues,
-        supplyTypes: List<String>.from(result['supplyTypes'] as List),
+        supplyTypes: result['supplyTypes'],
       );
     }
   }
@@ -255,12 +257,15 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: display.map((f) {
+                  final isMap = f is Map;
+                  final key = isMap ? f['key'] : f;
+                  final name = isMap ? f['name'] : f;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: Chip(
-                      label: Text(f),
+                      label: Text(name),
                       backgroundColor: Colors.white,
-                      onDeleted: () => _onRemoveFilter(f),
+                      onDeleted: () => _onRemoveFilter(key),
                     ),
                   );
                 }).toList(),
@@ -321,16 +326,14 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
                             itemBuilder: (context, index) {
                               final item = _items[index];
                               return ItemControlCard(
-                                industNm: item['industNm'],
-                                itemNm: item['itemNm'],
-                                image: item['image1'],
-                                price: item['price'],
-                                mnfct: item['mnfct'],
+                                supplyType: item['supplyType'],
+                                industNm: item['partnerNm'] ?? '-',
+                                itemNm: item['itemNm'] ?? '-',
+                                image: item['image1'] ?? '-',
+                                price: item['price'] ?? 0.0,
+                                mnfct: item['mnfct'] ?? '-',
                                 qty: item['qty'],
                                 isSelected: item['selected'],
-                                openYn: item['openYn'],
-                                virtualYn: item['virtualYn'],
-                                supplyType: item['supplyType'],
                                 onQuantityChanged: (value) {
                                   setState(() {
                                     item['qty'] = value;
@@ -374,8 +377,14 @@ class _FilterModalState extends State<FilterModal> {
   static const _prefsKey = 'order_recent_idst_nm_searches';
 
   // ① 필터 칩 레이블 상수로 추출
-  static const String filterEstimateLabel = '견적';
-  static const String filterNormalLabel = '일반';
+  static const Map<String, String> filterEstimateLabel = {
+    'key': 'C',
+    'name': '견적'
+  };
+  static const Map<String, String> filterNormalLabel = {
+    'key': 'O',
+    'name': '일반'
+  };
 
   final TextEditingController _idstNmCtrl = TextEditingController();
   bool _isLoading = false;
@@ -383,7 +392,7 @@ class _FilterModalState extends State<FilterModal> {
   List<String> _recentSearches = [];
   late List<String> categories;
   late RangeValues range;
-  late List<String> supplyTypes;
+  late List<Map<String, String>> supplyTypes;
 
   @override
   void initState() {
@@ -596,7 +605,7 @@ class _FilterModalState extends State<FilterModal> {
                               runSpacing: 8,
                               children: [
                                 FilterChip(
-                                  label: const Text(filterEstimateLabel),
+                                  label: Text(filterEstimateLabel['name']!),
                                   selected:
                                       supplyTypes.contains(filterEstimateLabel),
                                   onSelected: (sel) => setState(() {
@@ -607,7 +616,7 @@ class _FilterModalState extends State<FilterModal> {
                                   }),
                                 ),
                                 FilterChip(
-                                  label: const Text(filterNormalLabel),
+                                  label: Text(filterNormalLabel['name']!),
                                   selected:
                                       supplyTypes.contains(filterNormalLabel),
                                   onSelected: (sel) => setState(() {

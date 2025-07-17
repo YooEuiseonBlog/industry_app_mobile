@@ -10,8 +10,6 @@ class ItemControlCard extends StatefulWidget {
   final String like;
   final String image;
   final String mnfct;
-  final String virtualYn;
-  final String openYn;
   final String industNm;
   final String supplyType;
   final ValueChanged<String>? onLikeChanged;
@@ -29,10 +27,8 @@ class ItemControlCard extends StatefulWidget {
     this.image = '',
     this.mnfct = '-',
     required this.itemNm,
-    this.virtualYn = 'N',
-    this.openYn = 'N',
     this.industNm = '-',
-    this.supplyType = '-1',
+    required this.supplyType,
     this.qty = 0.0,
     this.isSelected = false,
     this.resetToggle = false,
@@ -92,15 +88,11 @@ class _ItemControlCardState extends State<ItemControlCard> {
     late final Color badgeColor;
 
     switch (widget.supplyType) {
-      case '0':
+      case 'C':
         badgeLabel = '견적'; // 계약 업체
         badgeColor = Colors.blue;
         break;
-      case '1':
-        badgeLabel = '견적'; // 가상 업체
-        badgeColor = Colors.blue;
-        break;
-      case '2':
+      case 'O':
         badgeLabel = '일반'; // 공개 업체
         badgeColor = Colors.green;
         break;
