@@ -378,7 +378,7 @@ class _FilterModalState extends State<FilterModal> {
   final TextEditingController _idstNmCtrl = TextEditingController();
   bool _isLoading = false;
 
-  late List<String> _recentSearches;
+  List<String> _recentSearches = [];
   late List<String> categories;
   late RangeValues range;
   late List<String> supplyTypes;
@@ -412,7 +412,8 @@ class _FilterModalState extends State<FilterModal> {
 
     if (keyword.isEmpty || _isLoading) return;
 
-    setState(() => _isLoading = true);
+    // setState(() => _isLoading = true);
+    _isLoading = true;
 
     try {
       // 이미 리스트에 있으면 추가하지 않고 종료
@@ -429,8 +430,11 @@ class _FilterModalState extends State<FilterModal> {
       // SharedPreferences에 저장
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(_prefsKey, _recentSearches);
+
+      setState(() {});
     } finally {
-      setState(() => _isLoading = false);
+      // setState(() => _isLoading = false);
+      _isLoading = false;
     }
   }
 
@@ -693,7 +697,7 @@ class _FilterModalState extends State<FilterModal> {
                       minimumSize: const Size.fromHeight(48),
                     ),
                     onPressed: () async {
-                      await _addRecentKeyword();
+                      _addRecentKeyword();
                       setState(() {
                         Navigator.of(context).pop({
                           'industNm': _idstNmCtrl.text.trim(),
@@ -701,7 +705,7 @@ class _FilterModalState extends State<FilterModal> {
                           'priceRange': range,
                           'supplyTypes': supplyTypes, // ② 클릭된 필터 타입도 반환
                         });
-                        _idstNmCtrl.clear();
+                        // _idstNmCtrl.clear();
                       });
                     },
                     child: const Text('적용',

@@ -3,6 +3,7 @@ import 'package:industry_app_mobile/formatter/formats.dart';
 import 'package:industry_app_mobile/screen/notice/notice_dtl_screen.dart';
 import 'package:industry_app_mobile/service/notice_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
+import 'package:industry_app_mobile/widget/msg/no_data.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 
 class NoticeScreen extends StatefulWidget {
@@ -20,6 +21,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
   void initState() {
     super.initState();
     _future = _noticeService.selectNoticeList();
+    // _future = Future.value([]);
   }
 
   @override
@@ -45,9 +47,7 @@ class _NoticeScreenState extends State<NoticeScreen> {
               final notices = snapshot.data;
 
               if (notices == null || notices.isEmpty) {
-                return const Center(
-                  child: Text('데이터가 없습니다.'),
-                );
+                return const NoData();
               }
 
               return ListView.builder(
