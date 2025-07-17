@@ -158,13 +158,6 @@ class _OrderSubmitScreenState extends State<OrderSubmitScreen> {
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const OrderSuccessScreen()),
         );
-        // // 3) 이어서 OrderSuccessScreen을 푸시
-        // Navigator.pushReplacement(
-        //   context,
-        //   MaterialPageRoute(
-        //     builder: (_) => const OrderSuccessScreen(),
-        //   ),
-        // );
       }
     } on Exception catch (e) {
       debugPrint('$e');

@@ -33,7 +33,8 @@ class _LoginScreenState extends State<LoginScreen> {
     // idController.text = 'nolbu1';
     // idController.text = 'yoo_eui_seon';
     _loadAutoLoginPref();
-    idController.text = 'error_open';
+    // idController.text = 'error_open';
+    idController.text = 'pm-dis1';
     pwdController.text = '1234';
   }
 
