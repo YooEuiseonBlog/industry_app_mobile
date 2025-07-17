@@ -158,13 +158,15 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
   }
 
   void _onFiltersUpdated({
-    required String industNm,
+    required String? industNm,
     required List<String> categories,
     required RangeValues priceRange,
     required List<String> supplyTypes,
   }) {
     setState(() {
-      _selectedIndustNms = [industNm];
+      if (industNm != null && industNm.trim().isNotEmpty) {
+        _selectedIndustNms = [industNm];
+      }
       _selectedCategories = categories;
       _selectedPriceRange = priceRange;
       _selectedSupplyTypes = supplyTypes;
@@ -217,7 +219,7 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
     );
     if (result != null) {
       _onFiltersUpdated(
-        industNm: result['industNm'] as String,
+        industNm: result['industNm'] as String?,
         categories: List<String>.from(result['categories'] as List),
         priceRange: result['priceRange'] as RangeValues,
         supplyTypes: List<String>.from(result['supplyTypes'] as List),
