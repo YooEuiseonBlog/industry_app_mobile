@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/screen/basket/basket_screen.dart';
 import 'package:industry_app_mobile/screen/chat/chat_room_screen.dart';
 import 'package:industry_app_mobile/screen/notice/notice_screen.dart';
 
@@ -19,7 +20,7 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.bottom,
     this.title,
     this.showSearch = false,
-    this.showBasket = false,
+    this.showBasket = true,
     this.showNotification = true,
     this.showClose = false,
     this.leading,
@@ -121,12 +122,13 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
           ActionButton(
             icon: Icons.shopping_cart_outlined,
             onPressed: () {
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(
-              //     builder: (_) => const BasketScreen(),
-              //   ),
-              // );
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const BasketScreen(),
+                  settings: const RouteSettings(name: 'basket'),
+                ),
+              );
             },
             badgeCnt: basketCount,
           ),
