@@ -31,8 +31,8 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
   final PoService _poService = PoService();
   List<Map<String, dynamic>> _items = [];
   List<String> _selectedCategories = [];
-  List<Map<String, String>> _selectedSupplyTypes = [];
-  List<String> _selectedIndustNms = [];
+  List<Map<String, String>> _selectedDivs = [];
+  List<String> _selectedPartnerNms = [];
 
   List<Map<String, dynamic>> get selectedItems =>
       _items.where((item) => item['selected'] == true).toList();
@@ -127,10 +127,11 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
     });
     try {
       var items = await _poService.selectPoItemList(
-        industNm: _selectedIndustNms.isEmpty ? null : _selectedIndustNms.first,
-        supplyTypes: _selectedSupplyTypes.isEmpty
+        partnerNm:
+            _selectedPartnerNms.isEmpty ? null : _selectedPartnerNms.first,
+        divs: _selectedDivs.isEmpty
             ? null
-            : _selectedSupplyTypes.map((t) => t['key']!).toList(),
+            : _selectedDivs.map((t) => t['key']!).toList(),
         mainCategories:
             _selectedCategories.isEmpty ? null : _selectedCategories,
         minPrice: _selectedPriceRange.start,
@@ -160,18 +161,18 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
   }
 
   void _onFiltersUpdated({
-    required String? industNm,
+    required String? partnerNm,
     required List<String> categories,
     required RangeValues priceRange,
-    required List<Map<String, String>> supplyTypes,
+    required List<Map<String, String>> selectedDivs,
   }) {
     setState(() {
-      if (industNm != null && industNm.trim().isNotEmpty) {
-        _selectedIndustNms = [industNm];
+      if (partnerNm != null && partnerNm.trim().isNotEmpty) {
+        _selectedPartnerNms = [partnerNm];
       }
       _selectedCategories = categories;
       _selectedPriceRange = priceRange;
-      _selectedSupplyTypes = supplyTypes;
+      _selectedDivs = selectedDivs;
       minPrice = priceRange.start;
       maxPrice = priceRange.end;
     });
@@ -199,9 +200,9 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
       });
     } else {
       setState(() {
-        _selectedIndustNms.remove(label);
+        _selectedPartnerNms.remove(label);
         _selectedCategories.remove(label);
-        _selectedSupplyTypes.removeWhere((m) => m['key'] == label);
+        _selectedDivs.removeWhere((m) => m['key'] == label);
       });
     }
     await _loadItems();
@@ -221,10 +222,10 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
     );
     if (result != null) {
       _onFiltersUpdated(
-        industNm: result['industNm'] as String?,
+        partnerNm: result['partnerNm'] as String?,
         categories: List<String>.from(result['categories'] as List),
         priceRange: result['priceRange'] as RangeValues,
-        supplyTypes: result['supplyTypes'],
+        selectedDivs: result['divs'],
       );
     }
   }
@@ -234,8 +235,8 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
     // 선택된 카테고리 + 가격 레이블 합치기
     final display = [
       ..._selectedCategories,
-      ..._selectedSupplyTypes,
-      ..._selectedIndustNms,
+      ..._selectedDivs,
+      ..._selectedPartnerNms,
     ];
     if (_selectedPriceRange.start > _priceRangeMinValue ||
         _selectedPriceRange.end < _priceRangeMaxValue) {
@@ -326,7 +327,7 @@ class _OrderScreenState extends State<OrderScreen> with RouteAware {
                             itemBuilder: (context, index) {
                               final item = _items[index];
                               return ItemControlCard(
-                                supplyType: item['supplyType'],
+                                supplyType: item['div'] ?? '-',
                                 industNm: item['partnerNm'] ?? '-',
                                 itemNm: item['itemNm'] ?? '-',
                                 image: item['image1'] ?? '-',
@@ -377,29 +378,29 @@ class _FilterModalState extends State<FilterModal> {
   static const _prefsKey = 'order_recent_idst_nm_searches';
 
   // ① 필터 칩 레이블 상수로 추출
-  static const Map<String, String> filterEstimateLabel = {
+  static const Map<String, String> _filterEstimateLabel = {
     'key': 'C',
     'name': '견적'
   };
-  static const Map<String, String> filterNormalLabel = {
+  static const Map<String, String> _filterNormalLabel = {
     'key': 'O',
     'name': '일반'
   };
 
-  final TextEditingController _idstNmCtrl = TextEditingController();
+  final TextEditingController _ptnrNmCtrl = TextEditingController();
   bool _isLoading = false;
 
   List<String> _recentSearches = [];
-  late List<String> categories;
-  late RangeValues range;
-  late List<Map<String, String>> supplyTypes;
+  late List<String> _categories;
+  late RangeValues _range;
+  late List<Map<String, String>> _divs;
 
   @override
   void initState() {
     super.initState();
-    categories = List.from(widget.initialCategories);
-    range = widget.initialPriceRange;
-    supplyTypes = []; // 'contract', 'virtual', 'open' 중 선택된 값들
+    _categories = List.from(widget.initialCategories);
+    _range = widget.initialPriceRange;
+    _divs = []; // 'contract', 'virtual', 'open' 중 선택된 값들
 
     // SharedPreferences에서 최근 검색어 로드
     SharedPreferences.getInstance().then(
@@ -414,12 +415,12 @@ class _FilterModalState extends State<FilterModal> {
 
   @override
   void dispose() {
-    _idstNmCtrl.dispose();
+    _ptnrNmCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _addRecentKeyword() async {
-    final keyword = _idstNmCtrl.text.trim();
+    final keyword = _ptnrNmCtrl.text.trim();
 
     if (keyword.isEmpty || _isLoading) return;
 
@@ -459,7 +460,7 @@ class _FilterModalState extends State<FilterModal> {
   }
 
   List<String> get _filteredRecentSearches {
-    final query = _idstNmCtrl.text.trim().toLowerCase();
+    final query = _ptnrNmCtrl.text.trim().toLowerCase();
     if (query.isEmpty) return _recentSearches;
     return _recentSearches
         .where((kw) => kw.toLowerCase().contains(query))
@@ -536,7 +537,7 @@ class _FilterModalState extends State<FilterModal> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             CustomTextField(
-                              controller: _idstNmCtrl,
+                              controller: _ptnrNmCtrl,
                               onChanged: (_) => setState(() {}),
                               // onSubmitted: (_) async {
                               //   await _addRecentKeyword();
@@ -552,7 +553,7 @@ class _FilterModalState extends State<FilterModal> {
                               // },
                               onRefresh: () {
                                 setState(() {
-                                  _idstNmCtrl.clear();
+                                  _ptnrNmCtrl.clear();
                                 });
                               },
                             ),
@@ -564,7 +565,7 @@ class _FilterModalState extends State<FilterModal> {
                                 return ListTile(
                                   onTap: () {
                                     setState(() {
-                                      _idstNmCtrl.text = sKwd;
+                                      _ptnrNmCtrl.text = sKwd;
                                     });
                                   },
                                   title: Text(sKwd),
@@ -605,24 +606,22 @@ class _FilterModalState extends State<FilterModal> {
                               runSpacing: 8,
                               children: [
                                 FilterChip(
-                                  label: Text(filterEstimateLabel['name']!),
+                                  label: Text(_filterEstimateLabel['name']!),
                                   selected:
-                                      supplyTypes.contains(filterEstimateLabel),
+                                      _divs.contains(_filterEstimateLabel),
                                   onSelected: (sel) => setState(() {
                                     sel
-                                        ? supplyTypes.add(filterEstimateLabel)
-                                        : supplyTypes
-                                            .remove(filterEstimateLabel);
+                                        ? _divs.add(_filterEstimateLabel)
+                                        : _divs.remove(_filterEstimateLabel);
                                   }),
                                 ),
                                 FilterChip(
-                                  label: Text(filterNormalLabel['name']!),
-                                  selected:
-                                      supplyTypes.contains(filterNormalLabel),
+                                  label: Text(_filterNormalLabel['name']!),
+                                  selected: _divs.contains(_filterNormalLabel),
                                   onSelected: (sel) => setState(() {
                                     sel
-                                        ? supplyTypes.add(filterNormalLabel)
-                                        : supplyTypes.remove(filterNormalLabel);
+                                        ? _divs.add(_filterNormalLabel)
+                                        : _divs.remove(_filterNormalLabel);
                                   }),
                                 ),
                               ],
@@ -648,14 +647,14 @@ class _FilterModalState extends State<FilterModal> {
                                   .ctgry
                                   .mainCtgry
                                   .map((c) {
-                                final sel = categories.contains(c);
+                                final sel = _categories.contains(c);
                                 return ChoiceChip(
                                   label: Text(c),
                                   selected: sel,
                                   onSelected: (yes) => setState(() {
                                     yes
-                                        ? categories.add(c)
-                                        : categories.remove(c);
+                                        ? _categories.add(c)
+                                        : _categories.remove(c);
                                   }),
                                 );
                               }).toList(),
@@ -672,23 +671,23 @@ class _FilterModalState extends State<FilterModal> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '가격: ${range.start.toInt()}원 ~ ${range.end.toInt()}원',
+                              '가격: ${_range.start.toInt()}원 ~ ${_range.end.toInt()}원',
                               style: const TextStyle(
                                   fontSize: 14, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 10),
                             RangeSlider(
-                              values: range,
+                              values: _range,
                               min: widget.priceMin,
                               max: widget.priceMax,
                               divisions:
                                   ((widget.priceMax - widget.priceMin) ~/ 1000)
                                       .toInt(),
                               labels: RangeLabels(
-                                range.start.toInt().toString(),
-                                range.end.toInt().toString(),
+                                _range.start.toInt().toString(),
+                                _range.end.toInt().toString(),
                               ),
-                              onChanged: (r) => setState(() => range = r),
+                              onChanged: (r) => setState(() => _range = r),
                             ),
                           ],
                         ),
@@ -711,10 +710,10 @@ class _FilterModalState extends State<FilterModal> {
                       _addRecentKeyword();
                       setState(() {
                         Navigator.of(context).pop({
-                          'industNm': _idstNmCtrl.text.trim(),
-                          'categories': categories,
-                          'priceRange': range,
-                          'supplyTypes': supplyTypes, // ② 클릭된 필터 타입도 반환
+                          'partnerNm': _ptnrNmCtrl.text.trim(),
+                          'categories': _categories,
+                          'priceRange': _range,
+                          'divs': _divs, // ② 클릭된 필터 타입도 반환
                         });
                         // _idstNmCtrl.clear();
                       });
