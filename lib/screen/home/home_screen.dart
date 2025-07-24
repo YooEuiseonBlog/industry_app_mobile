@@ -255,12 +255,18 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             _buildHeaderSection(),
             const SizedBox(height: 12),
             _buildShortcutSection(),
-            const SizedBox(height: 12),
-            const Text(
-              '수주',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+            const SizedBox(height: 16),
+            const Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 10,
+              ),
+              child: Text(
+                '수주',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
               ),
             ),
             const SizedBox(height: 5),
