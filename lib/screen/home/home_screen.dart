@@ -182,12 +182,11 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 상단 2개
             Row(
               children: [
                 Expanded(
                   child: _statusItem(
-                    title: '금일 주문 현황',
+                    title: '금일 수주 현황',
                     countText:
                         '${formatter.format(_summary['soCnt'] as int)} 건',
                   ),
@@ -257,6 +256,14 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             const SizedBox(height: 12),
             _buildShortcutSection(),
             const SizedBox(height: 12),
+            const Text(
+              '수주',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 5),
             _buildOrderStatusSection(),
           ],
         ),
