@@ -37,7 +37,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
     try {
       // 선택된 날짜(_selectedDate)를 soDate 파라미터로 넘깁니다.
       _poList = await _poService.selectPoList(poDate: _selectedDate);
-      print(_poList);
       setState(() {});
     } catch (e) {
       debugPrint('Error fetching SO list: $e');
