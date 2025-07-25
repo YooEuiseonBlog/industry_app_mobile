@@ -4,6 +4,7 @@ import 'package:industry_app_mobile/service/po_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/card/po_card.dart';
 import 'package:industry_app_mobile/widget/filterbar/date_filter_bar.dart';
+import 'package:industry_app_mobile/widget/msg/no_data.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 
 class OrderListScreen extends StatefulWidget {
@@ -17,6 +18,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
   List<Map<String, dynamic>> _poList = [];
   final PoService _poService = PoService();
   DateTime? _selectedDate;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -30,9 +32,12 @@ class _OrderListScreenState extends State<OrderListScreen> {
   }
 
   Future<void> _loadPoList() async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
     try {
       // 선택된 날짜(_selectedDate)를 soDate 파라미터로 넘깁니다.
       _poList = await _poService.selectPoList(poDate: _selectedDate);
+      print(_poList);
       setState(() {});
     } catch (e) {
       debugPrint('Error fetching SO list: $e');
@@ -43,6 +48,8 @@ class _OrderListScreenState extends State<OrderListScreen> {
           ),
         );
       }
+    } finally {
+      setState(() => _isLoading = false);
     }
   }
 
@@ -83,37 +90,57 @@ class _OrderListScreenState extends State<OrderListScreen> {
               },
             ),
             const SizedBox(height: 10),
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                itemCount: _poList.length,
-                itemBuilder: (context, index) {
-                  final poMap = _poList[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(
-                      bottom: 12,
-                    ),
-                    child: PoCard(
-                      partnerNm: poMap['partnerNm'] ?? '-',
-                      statNm1: poMap['statNm'] ?? '-',
-                      no: poMap['poNo'] ?? '',
-                      date1: poMap['poDate'] ?? '-',
-                      date2: poMap['deliRqstDate'] ?? '-',
-                      amount: poMap['amnt'] ?? 0.0,
-                      statColor: _getColor(poMap['stat']),
-                      onTap: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => OrderListDtlScreen(poMap: poMap),
-                          ),
-                        );
-                        await _loadPoList();
-                      },
+
+            Builder(
+              builder: (context) {
+                if (_isLoading) {
+                  return const Expanded(
+                    child: Center(
+                      child: CircularProgressIndicator(),
                     ),
                   );
-                },
-              ),
+                }
+
+                if (_poList.isEmpty) {
+                  return const Expanded(
+                    child: NoData(),
+                  );
+                }
+
+                return Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    itemCount: _poList.length,
+                    itemBuilder: (context, index) {
+                      final poMap = _poList[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: 12,
+                        ),
+                        child: PoCard(
+                          partnerNm: poMap['partnerNm'] ?? '-',
+                          statNm1: poMap['statNm'] ?? '-',
+                          no: poMap['poNo'] ?? '',
+                          date1: poMap['poDate'] ?? '-',
+                          date2: poMap['deliRqstDate'] ?? '-',
+                          amount: poMap['amnt'] ?? 0.0,
+                          statColor: _getColor(poMap['stat']),
+                          onTap: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    OrderListDtlScreen(poMap: poMap),
+                              ),
+                            );
+                            await _loadPoList();
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
             ),
           ],
         ),
