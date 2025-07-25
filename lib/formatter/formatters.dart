@@ -131,3 +131,31 @@ class DateInputFormatter extends TextInputFormatter {
     );
   }
 }
+
+/// 숫자 입력 시 최대값(max)을 넘으면 max로 고정해 주는 Formatter
+class MaxValueFormatter extends TextInputFormatter {
+  final int max;
+  MaxValueFormatter(this.max);
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // 비어있거나 숫자가 아니면 그대로
+    if (newValue.text.isEmpty) return newValue;
+    final int? value =
+        int.tryParse(newValue.text.replaceAll(RegExp(r'[^\d]'), ''));
+    if (value == null) return oldValue;
+
+    // max 초과 시 max로 교체
+    if (value > max) {
+      final newText = max.toString();
+      return TextEditingValue(
+        text: newText,
+        selection: TextSelection.collapsed(offset: newText.length),
+      );
+    }
+    return newValue;
+  }
+}
