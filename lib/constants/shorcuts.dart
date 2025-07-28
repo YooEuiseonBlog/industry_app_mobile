@@ -6,7 +6,7 @@ import 'package:industry_app_mobile/screen/po/order_screen.dart';
 import 'package:industry_app_mobile/screen/so/order_receipt_screen.dart';
 import 'package:industry_app_mobile/screen/stck/stck_list_screen.dart';
 
-final shortcuts = [
+final poShortcuts = [
   {
     'icon': Icons.shopping_cart,
     'label': '발주등록',
@@ -26,19 +26,6 @@ final shortcuts = [
           cxt, MaterialPageRoute(builder: (_) => const OrderListScreen()));
     },
     'color': Colors.blue.shade700,
-  },
-  {
-    'icon': Icons.description,
-    'label': '수주관리',
-    'onTap': (BuildContext cxt) {
-      debugPrint('수주관리 tapped');
-      Navigator.of(cxt).push(
-        MaterialPageRoute(
-          builder: (_) => const OrderReceiptScreen(),
-        ),
-      );
-    },
-    'color': Colors.orange.shade700,
   },
   {
     'icon': Icons.gavel,
@@ -67,7 +54,44 @@ final shortcuts = [
   },
   {
     'icon': Icons.local_shipping,
-    'label': '배송',
+    'label': '배송관리',
+    'onTap': (BuildContext cxt) {
+      Navigator.push(
+          cxt,
+          MaterialPageRoute(
+              builder: (_) => const DeliListScreen(),
+              settings: const RouteSettings(name: 'deliList')));
+    },
+    'color': Colors.green.shade700,
+  },
+];
+
+final soShortcuts = [
+  {
+    'icon': Icons.description,
+    'label': '수주관리',
+    'onTap': (BuildContext cxt) {
+      debugPrint('수주관리 tapped');
+      Navigator.of(cxt).push(
+        MaterialPageRoute(
+          builder: (_) => const OrderReceiptScreen(),
+        ),
+      );
+    },
+    'color': Colors.orange.shade700,
+  },
+  {
+    'icon': Icons.inventory,
+    'label': '재고',
+    'onTap': (BuildContext cxt) {
+      Navigator.push(
+          cxt, MaterialPageRoute(builder: (_) => const StckListScreen()));
+    },
+    'color': Colors.purple.shade700,
+  },
+  {
+    'icon': Icons.local_shipping,
+    'label': '배송요청',
     'onTap': (BuildContext cxt) {
       Navigator.push(
           cxt,

@@ -118,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   }
 
   // 바로가기 섹션 위젯 메서드
-  Widget _buildShortcutSection() {
+  Widget _buildShortcutSection({required List<Map<String, dynamic>> shorcuts}) {
     // onTap: (BuildContext) → void 로 정의
 
     return Container(
@@ -134,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         crossAxisSpacing: 16,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        children: shortcuts.map((item) {
+        children: shorcuts.map((item) {
           final onTapWithContext =
               item['onTap'] as void Function(BuildContext)?;
           return InkWell(
@@ -242,39 +242,81 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: const MobileAppBar(),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 10,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeaderSection(),
-            const SizedBox(height: 12),
-            _buildShortcutSection(),
-            const SizedBox(height: 16),
-            const Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 10,
-              ),
-              child: Text(
-                '수주',
-                style: TextStyle(
-                  fontSize: 18,
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: const MobileAppBar(),
+        body: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 12,
+          ),
+          child: Column(
+            children: [
+              _buildHeaderSection(),
+              const SizedBox(height: 16),
+              const TabBar(
+                indicatorSize: TabBarIndicatorSize.tab,
+                labelStyle: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: Colors.black87,
+                ),
+                unselectedLabelStyle: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.grey,
+                ),
+                tabs: [
+                  Tab(text: '구매'),
+                  Tab(text: '판매'),
+                ],
+              ),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    _buildPoTab(), // 첫 번째 탭(수주) 내용
+                    _buildSoTab(), // 두 번째 탭(배송) 내용
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: 5),
-            _buildOrderStatusSection(),
-          ],
+            ],
+          ),
         ),
+        bottomNavigationBar: const CustomBottomNavigationBar(),
       ),
-      bottomNavigationBar: const CustomBottomNavigationBar(),
+    );
+  }
+
+  Widget _buildPoTab() {
+    // 기존에 수주 화면으로 쓰던 위젯들
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // _buildHeaderSection(),
+          // const SizedBox(height: 16),
+          _buildShortcutSection(shorcuts: poShortcuts),
+          const SizedBox(height: 16),
+          _buildOrderStatusSection(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSoTab() {
+    // 배송 탭 전용 화면을 여기서 구성하세요
+    // 예: 배송 현황 요약, 리스트 등
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // _buildHeaderSection(),
+          // const SizedBox(height: 16),
+          _buildShortcutSection(shorcuts: soShortcuts),
+          const SizedBox(height: 16),
+          _buildOrderStatusSection(),
+        ],
+      ),
     );
   }
 }
