@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/service/dio_service.dart';
 
 /// 자바 HomeController의 '/api/v1/mobile/home/orderHistList' 엔드포인트와 통신하는 API 서비스 클래스
@@ -18,6 +19,22 @@ class SummaryService {
       return raw.map((key, value) => MapEntry(key, (value as num).toInt()));
     } on DioException catch (e) {
       throw Exception('Failed to load summary: ${e.message}');
+    }
+  }
+
+  Future<Map<String, int>> getIDSTPoSummary() async {
+    try {
+      final resp = await _client.dio
+          .get<Map<String, dynamic>>('/mobile/idst/summary/po');
+
+      final data = resp.data ?? <String, dynamic>{};
+      // Map<String, dynamic> → Map<String, int> 으로 변환
+      return data.map((key, value) {
+        return MapEntry(key, value is int ? value : int.parse('$value'));
+      });
+    } on DioException catch (e) {
+      debugPrint('getIDSTPoSummary error: $e');
+      return <String, int>{};
     }
   }
 }

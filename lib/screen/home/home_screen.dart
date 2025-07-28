@@ -21,6 +21,11 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
     'undeliCnt': 0,
   };
 
+  Map<String, int> _poSummary = {
+    'todayPoCnt': 0,
+    'poDeliCnt': 0,
+  };
+
   final CommonService _commonService = CommonService();
   final SummaryService _summaryService = SummaryService();
 
@@ -59,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   Future<void> _loadSummary() async {
     try {
       _summary = await _summaryService.getIDSTSummary();
+      _poSummary = await _summaryService.getIDSTPoSummary();
     } catch (e) {
       debugPrint('_loadSummary: $e');
     } finally {
@@ -165,7 +171,50 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   }
 
   /// 주문·배송 현황 섹션 위젯 메서드
-  Widget _buildOrderStatusSection() {
+  Widget _buildPoSummarySection() {
+    final formatter = NumberFormat.decimalPattern();
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: Colors.grey.shade300,
+        ),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: _statusItem(
+                    title: '금일 발주 현황',
+                    countText:
+                        '${formatter.format(_poSummary['todayPoCnt'] as int)} 건',
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _statusItem(
+                    title: '배송 예정 현황',
+                    countText:
+                        '${formatter.format(_poSummary['poDeliCnt'] as int)} 건',
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 주문·배송 현황 섹션 위젯 메서드
+  Widget _buildSoSummarySection() {
     final formatter = NumberFormat.decimalPattern();
     return Container(
       decoration: BoxDecoration(
@@ -296,7 +345,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
           // const SizedBox(height: 16),
           _buildShortcutSection(shorcuts: poShortcuts),
           const SizedBox(height: 16),
-          _buildOrderStatusSection(),
+          _buildPoSummarySection(),
         ],
       ),
     );
@@ -314,7 +363,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
           // const SizedBox(height: 16),
           _buildShortcutSection(shorcuts: soShortcuts),
           const SizedBox(height: 16),
-          _buildOrderStatusSection(),
+          _buildSoSummarySection(),
         ],
       ),
     );
