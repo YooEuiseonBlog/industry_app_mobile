@@ -81,6 +81,19 @@ final soShortcuts = [
     'color': Colors.orange.shade700,
   },
   {
+    'icon': Icons.exit_to_app,
+    'label': '출고요청',
+    'onTap': (BuildContext cxt) {
+      debugPrint('출고요청 tapped');
+      Navigator.of(cxt).push(
+        MaterialPageRoute(
+          builder: (_) => const OrderReceiptScreen(),
+        ),
+      );
+    },
+    'color': Colors.blue.shade700,
+  },
+  {
     'icon': Icons.inventory,
     'label': '재고',
     'onTap': (BuildContext cxt) {
