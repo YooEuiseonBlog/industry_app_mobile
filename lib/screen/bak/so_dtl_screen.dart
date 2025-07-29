@@ -13,18 +13,18 @@ import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation
 import 'package:industry_app_mobile/widget/section/expandable_section.dart';
 import 'package:provider/provider.dart';
 
-class OrderReceiptDtlScreen extends StatefulWidget {
+class SoDtlScreen extends StatefulWidget {
   final Map<String, dynamic> soMap;
-  const OrderReceiptDtlScreen({
+  const SoDtlScreen({
     super.key,
     required this.soMap,
   });
 
   @override
-  State<OrderReceiptDtlScreen> createState() => _OrderReceiptDtlScreenState();
+  State<SoDtlScreen> createState() => _SoDtlScreenState();
 }
 
-class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
+class _SoDtlScreenState extends State<SoDtlScreen> {
   late Map<String, dynamic> _soMap;
   late List<Map<String, dynamic>> _items;
   final SoService soService = SoService();
@@ -61,7 +61,7 @@ class _OrderReceiptDtlScreenState extends State<OrderReceiptDtlScreen> {
     });
 
     try {
-      await soService.confirmOrderReceipt(soNo: _soMap['soNo']);
+      await soService.fixSo(soNo: _soMap['soNo']);
       if (mounted) {
         final soHStat =
             context.read<AppStateProvider>().state.comCodes['soHStat'];

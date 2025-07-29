@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/screen/auction/auction_screen.dart';
 import 'package:industry_app_mobile/screen/deli/deli_list_screen.dart';
+import 'package:industry_app_mobile/screen/outwh/out_wh_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_list_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_screen.dart';
-import 'package:industry_app_mobile/screen/so/order_receipt_screen.dart';
+import 'package:industry_app_mobile/screen/so/so_screen.dart';
 import 'package:industry_app_mobile/screen/stck/stck_list_screen.dart';
 
 final poShortcuts = [
@@ -74,7 +75,7 @@ final soShortcuts = [
       debugPrint('수주관리 tapped');
       Navigator.of(cxt).push(
         MaterialPageRoute(
-          builder: (_) => const OrderReceiptScreen(),
+          builder: (_) => const SoScreen(),
         ),
       );
     },
@@ -87,7 +88,7 @@ final soShortcuts = [
       debugPrint('출고요청 tapped');
       Navigator.of(cxt).push(
         MaterialPageRoute(
-          builder: (_) => const OrderReceiptScreen(),
+          builder: (_) => const OutWhScreen(),
         ),
       );
     },

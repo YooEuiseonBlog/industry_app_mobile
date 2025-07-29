@@ -13,6 +13,8 @@ class SoCard extends StatelessWidget {
   final double amount;
   final Color? statColor;
   final VoidCallback? onTap;
+  final VoidCallback? onPressFix;
+  final VoidCallback? onPressReject;
 
   const SoCard({
     super.key,
@@ -27,6 +29,8 @@ class SoCard extends StatelessWidget {
     this.amount = 0.0,
     this.statColor,
     this.onTap,
+    this.onPressFix,
+    this.onPressReject,
   });
 
   @override
@@ -118,6 +122,43 @@ class SoCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (stat1 == '0') ...[
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
+                        foregroundColor: Colors.white,
+                        backgroundColor: Colors.green,
+                        textStyle: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      onPressed: onPressFix,
+                      child: const Text('확정'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
+                        foregroundColor: Colors.white,
+                        backgroundColor: Colors.red,
+                        textStyle: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      onPressed: onPressReject,
+                      child: const Text('거절'),
+                    ),
+                  ),
+                ],
+              ),
+            ]
           ],
         ),
       ),

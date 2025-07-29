@@ -14,7 +14,7 @@ import 'package:industry_app_mobile/screen/home/home_screen.dart';
 import 'package:industry_app_mobile/screen/login/login_screen.dart';
 import 'package:industry_app_mobile/screen/mypage/my_page_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_screen.dart';
-import 'package:industry_app_mobile/screen/so/order_receipt_screen.dart';
+import 'package:industry_app_mobile/screen/so/so_screen.dart';
 import 'package:industry_app_mobile/service/notification_service.dart';
 import 'package:provider/provider.dart';
 
@@ -187,7 +187,7 @@ class MainApp extends StatelessWidget {
           '/home': (context) => const HomeScreen(),
           '/mypage': (context) => const MyPageScreen(),
           '/po': (context) => const OrderScreen(),
-          '/so': (context) => const OrderReceiptScreen(),
+          '/so': (context) => const SoScreen(),
           '/deli': (context) => const DeliListScreen(),
           '/chat': (context) => const ChatRoomScreen(),
         },

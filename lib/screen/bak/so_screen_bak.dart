@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:industry_app_mobile/screen/so/order_receipt_dtl_screen.dart';
+import 'package:industry_app_mobile/screen/so/so_dtl_screen.dart';
 import 'package:industry_app_mobile/service/so_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/card/so_card.dart';
 import 'package:industry_app_mobile/widget/filterbar/date_filter_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 
-class OrderReceiptScreen extends StatefulWidget {
-  const OrderReceiptScreen({super.key});
+class SoScreen extends StatefulWidget {
+  const SoScreen({super.key});
 
   @override
-  State<OrderReceiptScreen> createState() => _OrderReceiptScreenState();
+  State<SoScreen> createState() => _SoScreenState();
 }
 
-class _OrderReceiptScreenState extends State<OrderReceiptScreen> {
+class _SoScreenState extends State<SoScreen> {
   List<Map<String, dynamic>> _soList = [];
   final SoService _soService = SoService();
   DateTime? _selectedDate;
@@ -123,7 +123,7 @@ class _OrderReceiptScreenState extends State<OrderReceiptScreen> {
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => OrderReceiptDtlScreen(soMap: soMap),
+                            builder: (_) => SoDtlScreen(soMap: soMap),
                           ),
                         );
                         await _loadSoList();

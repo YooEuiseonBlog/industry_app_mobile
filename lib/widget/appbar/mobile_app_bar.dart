@@ -20,7 +20,7 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.bottom,
     this.title,
     this.showSearch = false,
-    this.showBasket = true,
+    this.showBasket = false,
     this.showNotification = true,
     this.showClose = false,
     this.leading,

@@ -25,11 +25,22 @@ class SoService {
 
   /// 수주확정(receipt) 처리
   /// POST /mobile/idst/so/{soNo}
-  Future<void> confirmOrderReceipt({required String soNo}) async {
+  Future<void> fixSo({required String soNo}) async {
     try {
       await _client.dio.post('/mobile/idst/so/$soNo');
     } on DioException catch (e) {
-      debugPrint('confirmOrderReceipt error: $e');
+      debugPrint('fixSo error: $e');
+      rethrow;
+    }
+  }
+
+  /// 수주확정(receipt) 처리
+  /// POST /mobile/idst/so/{soNo}
+  Future<void> rejectSo({required String soNo}) async {
+    try {
+      await _client.dio.delete('/mobile/idst/so/$soNo');
+    } on DioException catch (e) {
+      debugPrint('rejectSo error: $e');
       rethrow;
     }
   }
