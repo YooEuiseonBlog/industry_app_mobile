@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:industry_app_mobile/screen/so/so_dtl_screen.dart';
-import 'package:industry_app_mobile/service/so_service.dart';
+import 'package:industry_app_mobile/service/out_wh_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
-import 'package:industry_app_mobile/widget/card/so_card.dart';
-import 'package:industry_app_mobile/widget/filterbar/date_filter_bar.dart';
+import 'package:industry_app_mobile/widget/card/so_item_card.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 
 class OutWhScreen extends StatefulWidget {
@@ -14,14 +12,19 @@ class OutWhScreen extends StatefulWidget {
 }
 
 class _OutWhScreenState extends State<OutWhScreen> {
-  List<Map<String, dynamic>> _soList = [];
-  final SoService _soService = SoService();
-  DateTime? _selectedDate;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  List<Map<String, dynamic>> _fixSoItems = [];
+  final OutWhService _outWhService = OutWhService();
+  PersistentBottomSheetController? _sheetController;
+  double _sheetHeight = 0;
+
+  List<Map<String, dynamic>> get _selectedItems =>
+      _fixSoItems.where((i) => i['selected'] as bool).toList();
 
   @override
   void initState() {
     super.initState();
-    _loadFixSoItemList();
+    _loadFixSoItems();
   }
 
   @override
@@ -29,38 +32,160 @@ class _OutWhScreenState extends State<OutWhScreen> {
     super.dispose();
   }
 
-  Future<void> _loadFixSoItemList() async {
+  Future<void> _loadFixSoItems() async {
     try {
       // 선택된 날짜(_selectedDate)를 soDate 파라미터로 넘깁니다.
-      _soList = await _soService.getSoList(soDate: _selectedDate);
-      setState(() {});
+      final fixSoItems = await _outWhService.selectFixSoItemList();
+
+      setState(() {
+        _fixSoItems = fixSoItems
+            .map(
+              (i) => {
+                ...i,
+                'selected': false,
+                'qty': 0.0,
+              },
+            )
+            .toList();
+      });
     } catch (e) {
-      debugPrint('Error fetching SO list: $e');
+      debugPrint('_loadFixSoItems ex: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('수주 데이터를 가져오는 중에 에러가 발생했습니다.'),
+            content: Text('데이터를 가져오는 중에 에러가 발생했습니다.'),
           ),
         );
       }
     }
   }
 
-  // so_h_stat (공통코드)
-  /// 0: 접수, 1: 수주확정, 2: 주문취소, 3: 주문거절
-  Color _getColor(String stat) {
-    return switch (stat) {
-      '0' => Colors.grey, // 접수
-      '1' => Colors.blue, // 수주확정
-      '2' => Colors.orange, // 주문취소
-      '3' => Colors.red, // 주문거절
-      _ => Colors.black, // 그 외
-    };
+  void _udpateBottomSheet() {
+    final count = _selectedItems.length;
+    final double targetHeight = count == 0 ? 0 : 120.0;
+
+    setState(() => _sheetHeight = targetHeight);
+
+    if (_sheetController == null && targetHeight > 0) {
+      _sheetController = _scaffoldKey.currentState!.showBottomSheet((context) {
+        return _buildAnimatedSheet();
+      });
+
+      // 시트 내부를 갱신할 때 쓸 setState 콜백
+      _sheetController!.closed.then((_) {
+        // 닫힐 때 컨트롤러 초기화
+        _sheetController = null;
+      });
+    } else if (_sheetController != null) {
+      if (targetHeight == 0) {
+        _sheetController!.close();
+      } else {
+        // 이미 열려 있는 시트라면, 아래처럼 내부를 다시 그리도록 요청합니다.
+        _sheetController!.setState!(() {
+          // 빈 바디; setState 호출만으로 내부 빌드 트리 전체가 업데이트 됩니다.
+        });
+      }
+    }
+  }
+
+  Widget _buildAnimatedSheet() {
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+        height: _sheetHeight,
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          boxShadow: [BoxShadow(blurRadius: 10, color: Colors.black26)],
+        ),
+        child: _sheetHeight == 0
+            ? const SizedBox.shrink()
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // header
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: Colors.green,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          '출고요청',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.pop(context);
+                            setState(() {
+                              for (var i in _fixSoItems) {
+                                i['selected'] = false;
+                              }
+                            });
+                          },
+                          child: const Icon(
+                            Icons.close,
+                            color: Colors.white,
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+
+                  // content
+
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 5),
+                            child: Text(
+                              '출고 요청 품목: ${_selectedItems.length}건',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              backgroundColor: Colors.green,
+                              textStyle: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            onPressed: () {},
+                            child: const Text('출고요청 등록'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                ],
+              ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
       appBar: const MobileAppBar(title: '출고요청'),
       body: Padding(
         padding: const EdgeInsets.symmetric(
@@ -70,56 +195,35 @@ class _OutWhScreenState extends State<OutWhScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ─── 상단 단일 날짜 필터 바 ───────────────────
-            DateFilterBar(
-              initialDate: _selectedDate,
-              onDateChanged: (date) {
-                _selectedDate = date;
-                _loadFixSoItemList();
-              },
-            ),
-            const SizedBox(height: 10),
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                itemCount: _soList.length,
+              child: GridView.builder(
+                padding: EdgeInsets.only(bottom: _sheetHeight),
+                itemCount: _fixSoItems.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                  childAspectRatio: 0.7,
+                ),
                 itemBuilder: (context, index) {
-                  final soMap = _soList[index];
-                  final items = (soMap['items'] as List<dynamic>)
-                      .cast<Map<String, dynamic>>();
+                  final item = _fixSoItems[index];
+                  return SoItemCard(
+                    soDate: item['soDate'],
+                    partnerNm: item['partnerNm'],
+                    itemNm: item['itemNm'],
+                    qty: item['rmnQty'],
+                    unitNm: item['unitNm'],
+                    origin: item['origin'],
+                    mnfct: item['mnfct'],
+                    image: item['image1'],
+                    selected: item['selected'],
+                    price: item['price'],
+                    onSelected: (val) {
+                      item['selected'] = val;
 
-                  final soAmnt = items.fold(
-                    0.0,
-                    (acc, curr) {
-                      final amnt = curr['amnt'] != null
-                          ? curr['amnt'] as double
-                          : (curr['price'] as double) *
-                              (curr['soQty'] as double);
-                      return acc += amnt;
+                      setState(() {});
+                      _udpateBottomSheet();
                     },
-                  );
-                  return Padding(
-                    padding: const EdgeInsets.only(
-                      bottom: 12,
-                    ),
-                    child: SoCard(
-                      partnerNm: soMap['partnerNm'],
-                      statNm1: soMap['statNm'],
-                      no: soMap['soNo'],
-                      date1: soMap['soDate'],
-                      date2: soMap['deliRqstDate'],
-                      amount: soAmnt,
-                      statColor: _getColor(soMap['stat']),
-                      onTap: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => SoDtlScreen(soMap: soMap),
-                          ),
-                        );
-                        await _loadFixSoItemList();
-                      },
-                    ),
                   );
                 },
               ),
