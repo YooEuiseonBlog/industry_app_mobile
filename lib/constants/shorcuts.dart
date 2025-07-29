@@ -45,15 +45,6 @@ final poShortcuts = [
     'color': Colors.green.shade700,
   },
   {
-    'icon': Icons.inventory,
-    'label': '재고',
-    'onTap': (BuildContext cxt) {
-      Navigator.push(
-          cxt, MaterialPageRoute(builder: (_) => const StckListScreen()));
-    },
-    'color': Colors.purple.shade700,
-  },
-  {
     'icon': Icons.local_shipping,
     'label': '배송관리',
     'onTap': (BuildContext cxt) {
@@ -64,6 +55,15 @@ final poShortcuts = [
               settings: const RouteSettings(name: 'deliList')));
     },
     'color': Colors.green.shade700,
+  },
+  {
+    'icon': Icons.inventory,
+    'label': '재고',
+    'onTap': (BuildContext cxt) {
+      Navigator.push(
+          cxt, MaterialPageRoute(builder: (_) => const StckListScreen()));
+    },
+    'color': Colors.purple.shade700,
   },
 ];
 
@@ -95,15 +95,6 @@ final soShortcuts = [
     'color': Colors.blue.shade700,
   },
   {
-    'icon': Icons.inventory,
-    'label': '재고',
-    'onTap': (BuildContext cxt) {
-      Navigator.push(
-          cxt, MaterialPageRoute(builder: (_) => const StckListScreen()));
-    },
-    'color': Colors.purple.shade700,
-  },
-  {
     'icon': Icons.local_shipping,
     'label': '배송요청',
     'onTap': (BuildContext cxt) {
@@ -114,5 +105,14 @@ final soShortcuts = [
               settings: const RouteSettings(name: 'deliList')));
     },
     'color': Colors.green.shade700,
+  },
+  {
+    'icon': Icons.inventory,
+    'label': '재고',
+    'onTap': (BuildContext cxt) {
+      Navigator.push(
+          cxt, MaterialPageRoute(builder: (_) => const StckListScreen()));
+    },
+    'color': Colors.purple.shade700,
   },
 ];
