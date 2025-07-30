@@ -1,5 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/screen/outwh/out_wh_success_screen.dart';
+import 'package:industry_app_mobile/service/out_wh_service.dart';
 import 'package:industry_app_mobile/service/so_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/button/gradient_button.dart';
@@ -18,6 +20,9 @@ class RegOutWhScreen extends StatefulWidget {
 
 class _RegOutWhScreenState extends State<RegOutWhScreen> {
   late List<Map<String, dynamic>> _items;
+  final OutWhService _outWhService = OutWhService();
+
+  bool _isLoading = false;
 
   /// 하나라도 outStat == '1' 인 항목이 있으면 true
   bool get _hasCompleted => _items.any((i) => (i['outStat'] as String) == '1');
@@ -69,7 +74,25 @@ class _RegOutWhScreenState extends State<RegOutWhScreen> {
     }
   }
 
-  void submitOutWhList() {}
+  void _submitOutWhList() async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
+    try {
+      await _outWhService.submitOutWhList(items: _completedItems);
+      setState(() {
+        Navigator.pushReplacement(context,
+            MaterialPageRoute(builder: (_) => const OutWhSuccessScreen()));
+      });
+    } on Exception catch (e) {
+      debugPrint('_submitOutWhList error: $e');
+      setState(() {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('출고 등록 중에 에러가 발생하였습니다.')));
+      });
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +140,7 @@ class _RegOutWhScreenState extends State<RegOutWhScreen> {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          onPressed: _allCompleted ? () {} : null,
+                          onPressed: _allCompleted ? _submitOutWhList : null,
                           child: const Text('저장'),
                         ),
                       ),
