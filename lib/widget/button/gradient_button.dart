@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 enum ButtonMode {
   success,
   alert,
+  rest,
 }
 
 class GradientButton extends StatelessWidget {
@@ -54,7 +55,8 @@ class GradientButton extends StatelessWidget {
           vertical: 12,
         ),
         decoration: BoxDecoration(
-          gradient: _buildGradient(),
+          color: mode == ButtonMode.rest ? Colors.grey : null,
+          gradient: mode == ButtonMode.rest ? null : _buildGradient(),
           borderRadius: BorderRadius.circular(bordRadius),
         ),
         child: Center(

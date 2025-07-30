@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:industry_app_mobile/screen/outwh/reg_out_wh_screen.dart';
 import 'package:industry_app_mobile/service/out_wh_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/card/so_item_card.dart';
@@ -43,7 +44,6 @@ class _OutWhScreenState extends State<OutWhScreen> {
               (i) => {
                 ...i,
                 'selected': false,
-                'qty': 0.0,
               },
             )
             .toList();
@@ -62,7 +62,7 @@ class _OutWhScreenState extends State<OutWhScreen> {
 
   void _udpateBottomSheet() {
     final count = _selectedItems.length;
-    final double targetHeight = count == 0 ? 0 : 120.0;
+    final double targetHeight = count == 0 ? 0 : 80.0;
 
     setState(() => _sheetHeight = targetHeight);
 
@@ -89,96 +89,67 @@ class _OutWhScreenState extends State<OutWhScreen> {
   }
 
   Widget _buildAnimatedSheet() {
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-        height: _sheetHeight,
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          boxShadow: [BoxShadow(blurRadius: 10, color: Colors.black26)],
-        ),
-        child: _sheetHeight == 0
-            ? const SizedBox.shrink()
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // header
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: const BoxDecoration(
-                      color: Colors.green,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          '출고요청',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
+    return BottomSheet(
+      onClosing: () {},
+      elevation: 10, // 그림자 높이
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) {
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+          height: _sheetHeight,
+          width: double.infinity,
+          child: _sheetHeight == 0
+              ? const SizedBox.shrink()
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 5),
+                              child: Text(
+                                '출고 요청 품목: ${_selectedItems.length}건',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                backgroundColor: Colors.green,
+                                textStyle: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      RegOutWhScreen(items: _selectedItems),
+                                ),
+                              ),
+                              child: const Text('출고요청 등록'),
+                            ),
+                          ],
                         ),
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.pop(context);
-                            setState(() {
-                              for (var i in _fixSoItems) {
-                                i['selected'] = false;
-                              }
-                            });
-                          },
-                          child: const Icon(
-                            Icons.close,
-                            color: Colors.white,
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-
-                  // content
-
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(left: 5),
-                            child: Text(
-                              '출고 요청 품목: ${_selectedItems.length}건',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          ),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              backgroundColor: Colors.green,
-                              textStyle: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            onPressed: () {},
-                            child: const Text('출고요청 등록'),
-                          ),
-                        ],
                       ),
                     ),
-                  )
-                ],
-              ),
-      ),
+                  ],
+                ),
+        );
+      },
     );
   }
 

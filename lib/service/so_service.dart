@@ -56,7 +56,7 @@ class SoService {
         queryParameters: {'itemId': itemId},
       );
       // 최상위 List → List<Map<String, dynamic>> 로 캐스팅
-      final rawList = (res.data ?? <dynamic>[]).cast<Map<String, dynamic>>();
+      final rawList = (res.data ?? []).cast<Map<String, dynamic>>();
       return rawList;
     } on DioException catch (e) {
       debugPrint('getStckList error: $e');
