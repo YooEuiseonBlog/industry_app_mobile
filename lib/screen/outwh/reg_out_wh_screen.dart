@@ -245,6 +245,7 @@ class _OutWhModalState extends State<OutWhModal> {
   final List<Map<String, dynamic>> _outWhList = [
     {
       'whCd': null,
+      'stckNo': null,
       'qty': null,
     }
   ];
@@ -256,6 +257,7 @@ class _OutWhModalState extends State<OutWhModal> {
 
     for (final wh in _outWhList) {
       final int? whCd = wh['whCd'] as int?;
+      final int? stckNo = wh['stckNo'] as int?;
       final int qty = (wh['qty'] as num?)?.toInt() ?? 0;
 
       if (whCd != null && qty > 0) {
