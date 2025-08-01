@@ -188,7 +188,7 @@ class _DeliListDtlScreenState extends State<DeliListDtlScreen> {
                   InfoRow(
                     label: '업체명',
                     value: Text(
-                      widget.deliMap['partnerCom']['industNm'],
+                      widget.deliMap['partnerNm'],
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         color: Colors.black87,
@@ -254,6 +254,17 @@ class _DeliListDtlScreenState extends State<DeliListDtlScreen> {
                       ),
                     ),
                   ),
+                  InfoRow(
+                    label: '배송비',
+                    value: Text(
+                      getOrHyphen(
+                          '${formatCurrency(widget.deliMap['deliFee'])}원'),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.blue,
+                      ),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 15),
@@ -313,10 +324,10 @@ class _DeliListDtlScreenState extends State<DeliListDtlScreen> {
     );
   }
 
-  Widget _buildDeliItemCard(
-      {required BuildContext context, required Map<String, dynamic> item}) {
-    final formattedPrice = formatCurrency(item['price'] as double? ?? 0.0);
-    final formattedAmnt = formatCurrency(item['deliAmnt']);
+  Widget _buildDeliItemCard({
+    required BuildContext context,
+    required Map<String, dynamic> item,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 12,
@@ -361,11 +372,13 @@ class _DeliListDtlScreenState extends State<DeliListDtlScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('제조사'),
+                          const Text('수량'),
                           Text(
-                            '${item['mnfct']}/${item['origin']}',
+                            '${(item['deliQty'] as double).toInt()}개',
                             style: const TextStyle(
+                              color: Colors.green,
                               fontSize: 14,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
@@ -387,9 +400,9 @@ class _DeliListDtlScreenState extends State<DeliListDtlScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('단가'),
+                          const Text('제조사'),
                           Text(
-                            '$formattedPrice원',
+                            item['mnfct'],
                             style: const TextStyle(
                               fontSize: 14,
                             ),
@@ -400,13 +413,11 @@ class _DeliListDtlScreenState extends State<DeliListDtlScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('금액'),
+                          const Text('제조국'),
                           Text(
-                            '$formattedAmnt원',
+                            '${item['origin']}',
                             style: const TextStyle(
-                              color: Colors.green,
                               fontSize: 14,
-                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],

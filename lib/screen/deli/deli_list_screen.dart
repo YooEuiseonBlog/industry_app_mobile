@@ -69,7 +69,7 @@ class _DeliListScreenState extends State<DeliListScreen> with RouteAware {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const MobileAppBar(
-        title: '배송 관리',
+        title: '배송 요청',
         showBasket: false,
         showSearch: false,
       ),
@@ -116,23 +116,20 @@ class _DeliListScreenState extends State<DeliListScreen> with RouteAware {
                 itemCount: _deliList.length,
                 itemBuilder: (context, index) {
                   final deliMap = _deliList[index];
-                  final items = (deliMap['items'] as List<dynamic>)
-                      .cast<Map<String, dynamic>>();
-                  final amnt =
-                      items.fold(0.0, (prev, curr) => prev + curr['deliAmnt']);
+
                   return Padding(
                     padding: const EdgeInsets.only(
                       bottom: 12,
                     ),
                     child: DeliCard(
                       invcNo: deliMap['invcNo'] as String? ?? '-',
-                      stat: deliMap['stat'],
-                      statNm: deliMap['statNm'],
-                      deliDiv: deliMap['deliDiv'],
+                      partnerNm: deliMap['partnerNm'],
+                      stat: deliMap['stat'] ?? '0',
+                      statNm: deliMap['statNm'] ?? '',
+                      deliDiv: deliMap['deliDiv'] ?? '',
                       deliDivNm: deliMap['deliDivNm'] as String? ?? '-',
-                      partnerNm: deliMap['partnerCom']['industNm'],
-                      deliDate: deliMap['deliDate'],
-                      amount: amnt,
+                      deliFee: deliMap['deliFee'] as double? ?? 0.0,
+                      deliDate: deliMap['deliDate'] ?? '',
                       onTap: () async {
                         await Navigator.push(
                           context,

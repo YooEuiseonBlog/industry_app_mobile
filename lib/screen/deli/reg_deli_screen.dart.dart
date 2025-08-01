@@ -542,6 +542,8 @@ class _RegDeliScreenState extends State<RegDeliScreen> {
               .first;
           setState(() {
             _selectedPartnerKey = newKey;
+            _eZipCd = selectedPartner['zipCd'];
+            _eAddr = selectedPartner['addr'];
             String zipCdStr = selectedPartner['zipCd'] == null ||
                     selectedPartner['zipCd'] != null &&
                         (selectedPartner['zipCd'] as String).isEmpty

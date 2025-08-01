@@ -9,7 +9,7 @@ class DeliCard extends StatelessWidget {
   final String deliDiv;
   final String deliDivNm;
   final String? deliDate;
-  final double amount;
+  final double deliFee;
   final Color? statColor;
   final VoidCallback? onTap;
 
@@ -20,7 +20,7 @@ class DeliCard extends StatelessWidget {
     this.statNm = '-',
     this.deliDivNm = '-',
     this.deliDate,
-    this.amount = 0.0,
+    this.deliFee = 0.0,
     this.statColor,
     this.onTap,
     this.stat = '0',
@@ -47,7 +47,7 @@ class DeliCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formattedAmnt = formatCurrency(amount);
+    final formattedDeliFee = formatCurrency(deliFee);
     final statColor = _getStatColor(stat);
     final divColor = _getDivColor(deliDiv);
 
@@ -86,7 +86,7 @@ class DeliCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                    color: Colors.green,
                   ),
                 ),
                 Text(
@@ -133,7 +133,7 @@ class DeliCard extends StatelessWidget {
               children: [
                 const Text('배송금액'),
                 Text(
-                  '$formattedAmnt원',
+                  '$formattedDeliFee원',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.blue,

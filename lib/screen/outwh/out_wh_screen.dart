@@ -44,13 +44,11 @@ class _OutWhScreenState extends State<OutWhScreen> with RouteAware {
     super.dispose();
   }
 
-  // 화면이 다시 foreground 로 돌아왔을 때 호출
   @override
-  void didPopNext() {
+  void didPopNext() async {
     super.didPopNext();
-    // 자식 화면에서 pop 되어 이 화면으로 돌아올 때
-    _loadFixSoItems(); // 예: 데이터 다시 읽기
-    _udpateBottomSheet(); // 혹은 바텀시트 상태 갱신
+    await _loadFixSoItems();
+    _udpateBottomSheet();
   }
 
   Future<void> _loadFixSoItems() async {

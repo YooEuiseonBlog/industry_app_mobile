@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/formatter/formats.dart';
+import 'package:industry_app_mobile/screen/deli/deli_success_screen.dart';
 import 'package:industry_app_mobile/service/deli_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/card/check_item_v3.dart';
@@ -63,10 +64,9 @@ class _RegDeliDtlScreenState extends State<RegDeliDtlScreen> {
         );
         setState(() {
           _outWhList.removeWhere((item) => item['selected'] as bool);
-          ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('선택한 출고 품목을 배송 등록하였습니다.')));
-          Navigator.of(context)
-              .popUntil((route) => route.settings.name == 'deliList');
+          Navigator.pop(context);
+          Navigator.pushReplacement(context,
+              MaterialPageRoute(builder: (_) => const DeliSuccessScreen()));
         });
       }
     } on DioException catch (e) {
