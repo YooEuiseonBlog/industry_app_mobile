@@ -6,18 +6,18 @@ import 'package:industry_app_mobile/widget/image/custom_cached_network_image.dar
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 import 'package:industry_app_mobile/widget/section/expandable_section.dart';
 
-class DeliListDtlScreen extends StatefulWidget {
+class ReqDeliListDtlScreen extends StatefulWidget {
   final Map<String, dynamic> deliMap;
-  const DeliListDtlScreen({
+  const ReqDeliListDtlScreen({
     super.key,
     required this.deliMap,
   });
 
   @override
-  State<DeliListDtlScreen> createState() => _DeliListDtlScreenState();
+  State<ReqDeliListDtlScreen> createState() => _ReqDeliListDtlScreenState();
 }
 
-class _DeliListDtlScreenState extends State<DeliListDtlScreen> {
+class _ReqDeliListDtlScreenState extends State<ReqDeliListDtlScreen> {
   final TextEditingController _rtnQtyCtrl = TextEditingController();
 
   @override
@@ -55,114 +55,6 @@ class _DeliListDtlScreenState extends State<DeliListDtlScreen> {
       _ => Colors.black, // 기타
     };
   }
-
-  // Future<double?> _showSetRtnQtyBottomSheet({
-  //   required BuildContext context,
-  //   required Map<String, dynamic> item,
-  // }) async {
-  //   final double maxQty = item['deliQty'] as double? ?? 0.0;
-  //   _rtnQtyCtrl.text = maxQty.toInt().toString();
-  //   return showModalBottomSheet<double>(
-  //     isScrollControlled: true,
-  //     clipBehavior: Clip.antiAlias,
-  //     context: context,
-  //     builder: (context) {
-  //       final height = MediaQuery.of(context).size.height * 0.6;
-
-  //       return StatefulBuilder(builder: (
-  //         context,
-  //         setState,
-  //       ) {
-  //         bool enabled = _rtnQtyCtrl.text.trim().isNotEmpty &&
-  //             double.tryParse(_rtnQtyCtrl.text.trim())! > 0 &&
-  //             (double.tryParse(_rtnQtyCtrl.text.trim()))! <= maxQty;
-
-  //         return SizedBox(
-  //           height: height,
-  //           child: Column(
-  //             crossAxisAlignment: CrossAxisAlignment.stretch,
-  //             children: [
-  //               Container(
-  //                 color: Colors.green,
-  //                 padding:
-  //                     const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-  //                 child: Row(
-  //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                   children: [
-  //                     const Text(
-  //                       '반품 수량',
-  //                       style: TextStyle(
-  //                         color: Colors.white,
-  //                         fontWeight: FontWeight.bold,
-  //                         fontSize: 16,
-  //                       ),
-  //                     ),
-  //                     GestureDetector(
-  //                       onTap: () {
-  //                         Navigator.pop(context);
-  //                       },
-  //                       child: const Icon(
-  //                         Icons.close,
-  //                         size: 25,
-  //                         color: Colors.white,
-  //                       ),
-  //                     )
-  //                   ],
-  //                 ),
-  //               ),
-  //               Padding(
-  //                 padding: const EdgeInsets.symmetric(
-  //                   horizontal: 10,
-  //                   vertical: 10,
-  //                 ),
-  //                 child: Column(
-  //                   children: [
-  //                     CustomTextField(
-  //                       controller: _rtnQtyCtrl,
-  //                       hintText: '반품수량',
-  //                       inputFormatters: [
-  //                         FilteringTextInputFormatter.digitsOnly,
-  //                       ],
-  //                       keyboardType: TextInputType.number,
-  //                       onChanged: (val) => setState(() {}),
-  //                     ),
-  //                     const SizedBox(height: 10),
-  //                     Text(
-  //                       '최대 ${maxQty.toInt()}개 까지 입력할 수 있습니다.',
-  //                       style: const TextStyle(
-  //                         fontSize: 14,
-  //                         fontWeight: FontWeight.bold,
-  //                         color: Colors.grey,
-  //                       ),
-  //                     ),
-  //                   ],
-  //                 ),
-  //               ),
-  //               const Spacer(),
-  //               Padding(
-  //                 padding:
-  //                     const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-  //                 child: ElevatedButton(
-  //                   style: ElevatedButton.styleFrom(
-  //                     elevation: 0,
-  //                     foregroundColor: Colors.white,
-  //                     backgroundColor: Colors.green,
-  //                     minimumSize: const Size.fromHeight(48),
-  //                   ),
-  //                   onPressed: enabled
-  //                       ? () => Navigator.pop<double>(
-  //                           context, double.tryParse(_rtnQtyCtrl.text.trim()))
-  //                       : null,
-  //                   child: const Text('저장'),
-  //                 ),
-  //               )
-  //             ],
-  //           ),
-  //         );
-  //       });
-  //     },
-  //   );
-  // }
 
   @override
   Widget build(BuildContext context) {

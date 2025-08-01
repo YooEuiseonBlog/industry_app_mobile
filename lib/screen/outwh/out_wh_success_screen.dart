@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:industry_app_mobile/screen/deli/deli_list_screen.dart';
+import 'package:industry_app_mobile/screen/deli/req_deli_list_screen.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 
@@ -80,7 +80,7 @@ class OutWhSuccessScreen extends StatelessWidget {
                           Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(
-                                  builder: (_) => const DeliListScreen()));
+                                  builder: (_) => const ReqDeliListScreen()));
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green,

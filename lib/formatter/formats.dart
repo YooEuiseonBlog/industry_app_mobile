@@ -1,6 +1,28 @@
 import 'package:intl/intl.dart';
 
-/// num 타입 금액을 “1,234,567” 형태로 포맷
+/// 전화번호 문자열을 '010-1234-5678' 형태로 포맷
+String formatPhone(String phone) {
+  final reg = RegExp(r'^(\d{2,3})(\d{3,4})(\d{4})\$');
+  final match = reg.firstMatch(phone);
+  if (match != null) {
+    return '\${match[1]}-\${match[2]}-\${match[3]}';
+  }
+  return phone.isNotEmpty ? phone : '-';
+}
+
+/// 시간 문자열 'HHmm'을 'HH:mm' 형태로 포맷
+String formatTime4(String time4) {
+  final reg = RegExp(r'^(\d{2})(\d{2})\$');
+  final match = reg.firstMatch(time4);
+  if (match != null) {
+    final h = match[1];
+    final m = match[2];
+    return '\$h:\$m';
+  }
+  return time4.isNotEmpty ? time4 : '-';
+}
+
+/// num 타입 금액을 "1,234,567" 형태로 포맷
 String formatCurrency(num amount) {
   final formatter = NumberFormat.decimalPattern('ko_KR');
   return formatter.format(amount);
@@ -22,21 +44,16 @@ String toYyyyMMdd([DateTime? date]) {
   return DateFormat('yyyyMMdd').format(dt);
 }
 
-/// "yyyyMMdd" 형태의 문자열을 구분자(sep)를 사용해 "yyyy{sep}MM{sep}dd" 형태로 반환합니다.
+/// "yyyyMMdd" 문자열을 구분자(sep)로 "yyyy{sep}MM{sep}dd"로 포맷
 String formatYyyyMMdd(String ymd, String sep) {
-  if (ymd.length != 8) {
-    // 길이가 8이 아니면 원본 그대로 반환
-    return ymd;
-  }
+  if (ymd.length != 8) return ymd;
   final y = ymd.substring(0, 4);
   final m = ymd.substring(4, 6);
   final d = ymd.substring(6, 8);
   return [y, m, d].join(sep);
 }
 
-/// "yyyyMMdd" 형태의 문자열 [ymd]를 DateTime 객체로 변환합니다.
-/// 유효하지 않은 형식이거나 파싱 실패 시 null을 반환합니다.
-/// 예시: parseYyyyMMdd("20250528") -> DateTime(2025, 5, 28)
+/// "yyyyMMdd" 문자열을 DateTime으로 변환. 파싱 실패 시 null 반환
 DateTime? parseYyyyMMdd(String? ymd) {
   if (ymd == null || ymd.length != 8) return null;
   final y = int.tryParse(ymd.substring(0, 4));
@@ -48,28 +65,12 @@ DateTime? parseYyyyMMdd(String? ymd) {
   return null;
 }
 
-/// 첫 번째 인자로 넘긴 값(value)이
-///  - null이거나
-///  - 빈 문자열(String)이라면 '-'
-/// 아니라면,
-///  - alt(두 번째 인자)가 주어졌으면 alt를,
-///  - 그렇지 않으면 value.toString()을 반환합니다.
+/// null 또는 빈 문자열인 경우 '-' 반환, alt 주어지면 alt, 아니면 value.toString()
 String getOrHyphen(Object? value, [Object? alt]) {
-  // 1) value가 null이거나, 빈 문자열인 경우
   if (value == null) return '-';
   if (value is String && value.isEmpty) return '-';
-
-  // 2) value가 유효한 경우에 alt가 주어지면 alt 반환
   if (alt != null) {
-    if (alt is String) {
-      return alt;
-    }
     return alt.toString();
-  }
-
-  // 3) alt가 없으면 value 반환 (String이 아니면 toString())
-  if (value is String) {
-    return value;
   }
   return value.toString();
 }

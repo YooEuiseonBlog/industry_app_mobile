@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/screen/auction/auction_screen.dart';
-import 'package:industry_app_mobile/screen/deli/deli_list_screen.dart';
+import 'package:industry_app_mobile/screen/deli/req_deli_list_screen.dart';
 import 'package:industry_app_mobile/screen/outwh/out_wh_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_list_screen.dart';
 import 'package:industry_app_mobile/screen/po/order_screen.dart';
+import 'package:industry_app_mobile/screen/resdeli/res_deli_screen.dart';
 import 'package:industry_app_mobile/screen/so/so_screen.dart';
 import 'package:industry_app_mobile/screen/stck/stck_list_screen.dart';
 
@@ -51,8 +52,8 @@ final poShortcuts = [
       Navigator.push(
           cxt,
           MaterialPageRoute(
-              builder: (_) => const DeliListScreen(),
-              settings: const RouteSettings(name: 'deliList')));
+              builder: (_) => const ResDeliScreen(),
+              settings: const RouteSettings(name: 'resDeliList')));
     },
     'color': Colors.green.shade700,
   },
@@ -101,7 +102,7 @@ final soShortcuts = [
       Navigator.push(
           cxt,
           MaterialPageRoute(
-              builder: (_) => const DeliListScreen(),
+              builder: (_) => const ReqDeliListScreen(),
               settings: const RouteSettings(name: 'deliList')));
     },
     'color': Colors.green.shade700,

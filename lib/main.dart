@@ -9,7 +9,7 @@ import 'package:industry_app_mobile/observer/route_observer.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
 import 'package:industry_app_mobile/provider/user_provider.dart';
 import 'package:industry_app_mobile/screen/chat/chat_room_screen.dart';
-import 'package:industry_app_mobile/screen/deli/deli_list_screen.dart';
+import 'package:industry_app_mobile/screen/deli/req_deli_list_screen.dart';
 import 'package:industry_app_mobile/screen/home/home_screen.dart';
 import 'package:industry_app_mobile/screen/login/login_screen.dart';
 import 'package:industry_app_mobile/screen/mypage/my_page_screen.dart';
@@ -188,7 +188,7 @@ class MainApp extends StatelessWidget {
           '/mypage': (context) => const MyPageScreen(),
           '/po': (context) => const OrderScreen(),
           '/so': (context) => const SoScreen(),
-          '/deli': (context) => const DeliListScreen(),
+          '/deli': (context) => const ReqDeliListScreen(),
           '/chat': (context) => const ChatRoomScreen(),
         },
       ),

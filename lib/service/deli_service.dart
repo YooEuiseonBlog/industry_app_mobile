@@ -109,4 +109,17 @@ class DeliService {
       rethrow;
     }
   }
+
+  Future<List<Map<String, dynamic>>> selectResDeliList({
+    DateTime? deliDate,
+  }) async {
+    var query = <String, dynamic>{};
+    if (deliDate != null) {
+      query['deliDate'] = DateFormat('yyyy-MM-dd').format(deliDate);
+    }
+
+    final resp = await DioCookieClient.http
+        .get<List<dynamic>>('/mobile/idst/deli/res', queryParameters: query);
+    return (resp.data ?? []).cast();
+  }
 }

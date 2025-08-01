@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/observer/route_observer.dart';
-import 'package:industry_app_mobile/screen/deli/deli_list_dtl_screen.dart';
+import 'package:industry_app_mobile/screen/deli/req_deli_list_dtl_screen.dart';
 import 'package:industry_app_mobile/screen/deli/reg_deli_screen.dart.dart';
 import 'package:industry_app_mobile/service/deli_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
@@ -8,14 +8,14 @@ import 'package:industry_app_mobile/widget/card/deli_card.dart';
 import 'package:industry_app_mobile/widget/filterbar/date_filter_bar.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
 
-class DeliListScreen extends StatefulWidget {
-  const DeliListScreen({super.key});
+class ReqDeliListScreen extends StatefulWidget {
+  const ReqDeliListScreen({super.key});
 
   @override
-  State<DeliListScreen> createState() => _DeliListScreenState();
+  State<ReqDeliListScreen> createState() => _ReqDeliListScreenState();
 }
 
-class _DeliListScreenState extends State<DeliListScreen> with RouteAware {
+class _ReqDeliListScreenState extends State<ReqDeliListScreen> with RouteAware {
   List<Map<String, dynamic>> _deliList = [];
   final DeliService _deliService = DeliService();
   DateTime? _selectedDate;
@@ -134,7 +134,8 @@ class _DeliListScreenState extends State<DeliListScreen> with RouteAware {
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => DeliListDtlScreen(deliMap: deliMap),
+                            builder: (_) =>
+                                ReqDeliListDtlScreen(deliMap: deliMap),
                           ),
                         );
                         await _loadDeliList();
