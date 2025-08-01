@@ -10,15 +10,18 @@ String formatPhone(String phone) {
   return phone.isNotEmpty ? phone : '-';
 }
 
-/// 시간 문자열 'HHmm'을 'HH:mm' 형태로 포맷
 String formatTime4(String time4) {
-  final reg = RegExp(r'^(\d{2})(\d{2})\$');
+  // 1) 끝에 \$ 삭제하고 '$' 앵커로 사용
+  final reg = RegExp(r'^(\d{2})(\d{2})$');
   final match = reg.firstMatch(time4);
+
   if (match != null) {
-    final h = match[1];
-    final m = match[2];
-    return '\$h:\$m';
+    // 2) 문자열 보간은 '\$' 없이
+    final h = match.group(1);
+    final m = match.group(2);
+    return '$h:$m';
   }
+  // 매치 안 되면 '-' 또는 원본
   return time4.isNotEmpty ? time4 : '-';
 }
 

@@ -17,10 +17,13 @@ class ResDeliDtlScreen extends StatefulWidget {
 
 class _ResDeliDtlScreenState extends State<ResDeliDtlScreen> {
   final bool _isLoading = false;
+  late List<Map<String, dynamic>> _items;
 
   @override
   void initState() {
     super.initState();
+    _items = List.from((widget.deliMap['items'] as List<dynamic>)
+        .cast<Map<String, dynamic>>());
   }
 
   @override
@@ -165,7 +168,28 @@ class _ResDeliDtlScreenState extends State<ResDeliDtlScreen> {
               title: '품목정보',
               isExpanded: true,
               children: [
-                const Text('test'),
+                // ListView.separated 하나를 자식으로 넣습니다.
+                ListView.separated(
+                  // 높이를 자식들 크기에 맞춰 줄이고,
+                  shrinkWrap: true,
+                  // 내부에서 스크롤 안 되게 막고,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: _items.length,
+                  itemBuilder: (context, index) {
+                    final item = _items[index];
+                    return _buildItemCard(item: item);
+                  },
+                  separatorBuilder: (context, index) => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    child: Divider(
+                      color: Colors.grey, // 구분선 색
+                      thickness: 1, // 선 굵기
+                      height: 1, // 선 자체가 차지하는 높이
+                      indent: 12, // 좌측 여백
+                      endIndent: 12, // 우측 여백
+                    ),
+                  ),
+                ),
               ],
             ),
           ],
@@ -185,17 +209,29 @@ class _ResDeliDtlScreenState extends State<ResDeliDtlScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${item['itemNm']} ',
+                '${item['itemNm']}(${item['unitNm']})',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
               ),
-              Text(
-                '(${item['poNo'] as String? ?? ''})',
-              ),
+              if (item['fixYn'] == 'Y')
+                Chip(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  label: const Text('확정'),
+                  backgroundColor: Colors.green,
+                  labelStyle: const TextStyle(
+                    color: Colors.white,
+                  ),
+                  elevation: 0,
+                  side: BorderSide.none,
+                ),
             ],
           ),
           const SizedBox(height: 10),
@@ -219,30 +255,11 @@ class _ResDeliDtlScreenState extends State<ResDeliDtlScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text(
-                            ("주문일"),
+                            '배송 수량',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                          Text(
-                            formatYyyyMMdd(item['poDate'], '.'),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            ("주문 수량"),
-                          ),
-                          Text(
-                            '${(item['poQty'] as double).toInt()}개',
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text('배송 수량'),
                           Text(
                             '${(item['deliQty'] as double).toInt()}개',
                             style: const TextStyle(
@@ -251,21 +268,24 @@ class _ResDeliDtlScreenState extends State<ResDeliDtlScreen> {
                           ),
                         ],
                       ),
-                      if (item['fixYn'] == 'Y') ...[
-                        const SizedBox(height: 5),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('확정/반품'),
-                            Text(
-                              '${(item['fixQty'] as double).toInt()}/${(item['rtnQty'] as double).toInt()}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ]
+                      const SizedBox(height: 5),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('제조사'),
+                          Text(item['mnfct'] ?? '-'),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('제조국'),
+                          Text(
+                            (item['origin'] as String? ?? '-'),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
