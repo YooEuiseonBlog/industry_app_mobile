@@ -16,11 +16,13 @@ class ResDeliScreen extends StatefulWidget {
 class _ResDeliScreenState extends State<ResDeliScreen> {
   final DeliService _deliService = DeliService();
   late Future<List<Map<String, dynamic>>> _deliList;
+  // late Future<List<Map<String, dynamic>>> _rtnList;
 
   @override
   void initState() {
     super.initState();
     _loadDeliList();
+    // _loadRtnList();
   }
 
   @override
@@ -35,43 +37,37 @@ class _ResDeliScreenState extends State<ResDeliScreen> {
     });
   }
 
+  // Future<void> _loadRtnList() async {
+  //   var rawList = _deliService.selectResRtnList();
+  //   setState(() {
+  //     _rtnList = rawList;
+  //   });
+  // }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const MobileAppBar(
         title: '배송 관리',
       ),
+      // TabBarView 로 두 개 페이지 분리
       body: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 10,
-        ),
-        child: Column(
-          children: [
-            Expanded(
-              child: FutureBuilder(
-                future: _deliList,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(
-                      child: CircularProgressIndicator(),
-                    );
-                  }
-                  final data = snapshot.data;
-                  if (data == null || data.isEmpty) {
-                    return const NoData();
-                  }
-
-                  return ListView.builder(
-                    itemCount: data.length,
-                    itemBuilder: (context, index) => _buildDeliCard(
-                      item: data[index],
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: FutureBuilder<List<Map<String, dynamic>>>(
+          future: _deliList,
+          builder: (context, snap) {
+            if (snap.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final data = snap.data;
+            if (data == null || data.isEmpty) {
+              return const NoData();
+            }
+            return ListView.builder(
+              itemCount: data.length,
+              itemBuilder: (_, i) => _buildDeliCard(item: data[i]),
+            );
+          },
         ),
       ),
       bottomNavigationBar: const CustomBottomNavigationBar(),
@@ -99,8 +95,16 @@ class _ResDeliScreenState extends State<ResDeliScreen> {
       elevation: 4,
       color: Colors.white,
       child: InkWell(
-        onTap: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => ResDeliDtlScreen(deliMap: item))),
+        onTap: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ResDeliDtlScreen(deliMap: item),
+            ),
+          );
+          _loadDeliList();
+          // _loadRtnList();
+        },
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: 16,

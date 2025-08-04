@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:industry_app_mobile/formatter/formats.dart';
+import 'package:industry_app_mobile/service/deli_service.dart';
 import 'package:industry_app_mobile/widget/appbar/mobile_app_bar.dart';
 import 'package:industry_app_mobile/widget/image/custom_cached_network_image.dart';
 import 'package:industry_app_mobile/widget/naviagtorbar/custom_bottom_navigation_bar.dart';
@@ -16,7 +17,8 @@ class ResDeliDtlScreen extends StatefulWidget {
 }
 
 class _ResDeliDtlScreenState extends State<ResDeliDtlScreen> {
-  final bool _isLoading = false;
+  bool _isLoading = false;
+  final DeliService _deliService = DeliService();
   late List<Map<String, dynamic>> _items;
 
   @override
@@ -24,6 +26,134 @@ class _ResDeliDtlScreenState extends State<ResDeliDtlScreen> {
     super.initState();
     _items = List.from((widget.deliMap['items'] as List<dynamic>)
         .cast<Map<String, dynamic>>());
+  }
+
+  Future<void> _submitFix({
+    required String deliCd,
+    required String partnerCd,
+    int? whCd,
+    required Map<String, dynamic> item,
+  }) async {
+    if (_isLoading) return;
+    _isLoading = true;
+    try {
+      item['fixQty'] = item['deliQty'];
+      await _deliService.submitFix(
+        deliCd: deliCd,
+        partnerCd: partnerCd,
+        whCd: whCd,
+        item: item,
+      );
+      setState(() {
+        item['fixYn'] = 'Y';
+      });
+    } catch (e) {
+      debugPrint('error 발생: $e');
+      setState(() {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('확정 중에 에러가 발생하였습니다.')));
+      });
+    } finally {
+      _isLoading = false;
+    }
+  }
+
+  Future<void> _showRtnDialog({required Map<String, dynamic> item}) async {
+    final rtnQtyCtrl = TextEditingController();
+    final deliCd = widget.deliMap['deliCd'] as String;
+    final partnerCd = widget.deliMap['partnerCd'] as String;
+    // 필요하다면 whCd도 꺼내서 넘겨주세요:
+    final whCd = widget.deliMap['whCd'] as int?;
+
+    await showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('반품 수량 입력'),
+          content: TextField(
+            controller: rtnQtyCtrl,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: '반품 수량',
+              hintText: '숫자만 입력',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // 취소
+              },
+              child: const Text('취소'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final input = rtnQtyCtrl.text.trim();
+                if (input.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('수량을 입력해주세요.')),
+                  );
+                  return;
+                }
+                final qty = int.tryParse(input);
+                if (qty == null || qty <= 0) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('올바른 수량을 입력해주세요.')),
+                  );
+                  return;
+                }
+                // DeliQty 보다 크면 에러
+                final deliQty = (item['deliQty'] as num).toInt();
+                if (qty > deliQty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('최대 $deliQty 까지 입력 가능합니다.')),
+                  );
+                  return;
+                }
+
+                Navigator.of(context).pop(); // 다이얼로그 닫고
+                setState(() => _isLoading = true);
+                try {
+                  item['rtnQty'] = qty.toDouble();
+                  item['fixQty'] = deliQty.toDouble() - qty.toDouble();
+                  await _submitRtn(
+                    deliCd: deliCd,
+                    partnerCd: partnerCd,
+                    whCd: whCd,
+                    item: item,
+                  );
+                  setState(() {
+                    item['fixYn'] = 'Y';
+                  });
+                } catch (e) {
+                  setState(() {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('반품 처리 중 오류가 발생했습니다.')),
+                    );
+                  });
+                } finally {
+                  setState(() => _isLoading = false);
+                }
+              },
+              child: const Text('확인'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _submitRtn({
+    required String deliCd,
+    required String partnerCd,
+    int? whCd,
+    required Map<String, dynamic> item,
+  }) async {
+    await _deliService.submitRtn(
+      deliCd: deliCd,
+      partnerCd: partnerCd,
+      whCd: whCd,
+      item: item,
+    );
   }
 
   @override
@@ -220,17 +350,36 @@ class _ResDeliDtlScreenState extends State<ResDeliDtlScreen> {
                 ),
               ),
               if (item['fixYn'] == 'Y')
-                Chip(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  label: const Text('확정'),
-                  backgroundColor: Colors.green,
-                  labelStyle: const TextStyle(
-                    color: Colors.white,
-                  ),
-                  elevation: 0,
-                  side: BorderSide.none,
+                Row(
+                  children: [
+                    Chip(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      label: Text('확정 ${(item['fixQty'] as double).toInt()}'),
+                      backgroundColor: Colors.green,
+                      labelStyle: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      elevation: 0,
+                      side: BorderSide.none,
+                    ),
+                    const SizedBox(width: 5),
+                    Chip(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      label: Text('반품 ${(item['rtnQty'] as double).toInt()}'),
+                      backgroundColor: Colors.red,
+                      labelStyle: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      elevation: 0,
+                      side: BorderSide.none,
+                    ),
+                  ],
                 ),
             ],
           ),
@@ -307,7 +456,11 @@ class _ResDeliDtlScreenState extends State<ResDeliDtlScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    onPressed: () async {},
+                    onPressed: () => _submitFix(
+                      deliCd: widget.deliMap['deliCd'],
+                      partnerCd: widget.deliMap['partnerCd'],
+                      item: item,
+                    ),
                     child: const Text('확정'),
                   ),
                 ),
@@ -323,7 +476,7 @@ class _ResDeliDtlScreenState extends State<ResDeliDtlScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    onPressed: () async {},
+                    onPressed: () => _showRtnDialog(item: item),
                     child: const Text('반품'),
                   ),
                 ),

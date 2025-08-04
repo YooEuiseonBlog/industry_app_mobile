@@ -122,4 +122,58 @@ class DeliService {
         .get<List<dynamic>>('/mobile/idst/deli/res', queryParameters: query);
     return (resp.data ?? []).cast();
   }
+
+  Future<List<Map<String, dynamic>>> selectResRtnList({
+    DateTime? deliDate,
+  }) async {
+    var query = <String, dynamic>{};
+    if (deliDate != null) {
+      query['deliDate'] = DateFormat('yyyy-MM-dd').format(deliDate);
+    }
+
+    final resp = await DioCookieClient.http.get<List<dynamic>>(
+        '/mobile/idst/deli/res/rtn',
+        queryParameters: query);
+    return (resp.data ?? []).cast();
+  }
+
+  Future<void> submitFix({
+    required String deliCd,
+    required String partnerCd,
+    int? whCd,
+    required Map<String, dynamic> item,
+  }) async {
+    try {
+      await DioCookieClient.http
+          .post('/mobile/idst/deli/res', data: <String, dynamic>{
+        'deliCd': deliCd,
+        'partnerCd': partnerCd,
+        'whCd': whCd,
+        'item': item,
+      });
+    } on DioException catch (e) {
+      debugPrint('submitFix err: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> submitRtn({
+    required String deliCd,
+    required String partnerCd,
+    int? whCd,
+    required Map<String, dynamic> item,
+  }) async {
+    try {
+      await DioCookieClient.http
+          .post('/mobile/idst/deli/res/rtn', data: <String, dynamic>{
+        'deliCd': deliCd,
+        'partnerCd': partnerCd,
+        'whCd': whCd,
+        'item': item,
+      });
+    } on DioException catch (e) {
+      debugPrint('submitFix err: $e');
+      rethrow;
+    }
+  }
 }
