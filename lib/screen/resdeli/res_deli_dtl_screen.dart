@@ -441,7 +441,7 @@ class _ResDeliDtlScreenState extends State<ResDeliDtlScreen> {
               ),
             ],
           ),
-          if (item['fixYn'] == 'N') ...[
+          if (widget.deliMap['stat'] == '3' && item['fixYn'] == 'N') ...[
             const SizedBox(height: 8),
             Row(
               children: [
