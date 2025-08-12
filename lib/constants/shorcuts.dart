@@ -83,6 +83,22 @@ final soShortcuts = [
     'color': Colors.orange.shade700,
   },
   {
+    'icon': Icons.gavel,
+    'label': '경매',
+    'onTap': (BuildContext cxt) {
+      Navigator.push(
+        cxt,
+        MaterialPageRoute(
+          builder: (_) => const AuctionScreen(),
+          settings: const RouteSettings(
+            name: 'auction',
+          ),
+        ),
+      );
+    },
+    'color': Colors.green.shade700,
+  },
+  {
     'icon': Icons.exit_to_app,
     'label': '출고요청',
     'onTap': (BuildContext cxt) {

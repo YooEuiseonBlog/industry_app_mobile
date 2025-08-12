@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:industry_app_mobile/firebase_options.dart';
 import 'package:industry_app_mobile/observer/route_observer.dart';
 import 'package:industry_app_mobile/provider/app_state_provider.dart';
@@ -133,12 +132,6 @@ class MainApp extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         scrollBehavior: NoGlowScrollBehavior(),
-        // 1. 로컬라이제이션 델리게이트 등록
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
         // 2. 지원할 로케일 지정
         supportedLocales: const [
           Locale('en', 'US'),
@@ -176,7 +169,7 @@ class MainApp extends StatelessWidget {
             shadowColor: Colors.transparent,
           ),
           // 탭바 레이블 패딩 전역 제거
-          tabBarTheme: const TabBarTheme(
+          tabBarTheme: const TabBarThemeData(
             labelPadding: EdgeInsets.zero,
           ),
         ),
